@@ -1,0 +1,26 @@
+# 技術架構（待實作的建議）
+首版採用 HTML/CSS/JavaScript ES modules 靜態網站，GitHub Pages，無伺服器及登入。選擇低依賴、易理解方案；未來可視規模改用框架。
+## 模組
+src/engine：純抽卡函式、機率驗證、保底/庫存/資源規則；隨機來源可注入以便測試。
+src/storage：IndexedDB 版本化 schema、交易、資料遷移、匯入匯出；localStorage 僅少量偏好。
+src/ui：頁面、表單、卡面、響應式導覽、可及性。
+src/reveal：動畫與音效，讀取已確定的結果，不重抽。
+src/analytics：歷史統計、隔離的模擬模式。
+tests：使用確定性 RNG 測試與統計測試。
+## 資料模型
+Card(id,name,imageAssetId,imageUrl,rarityId,description,tags,appearance,enabled)
+Rarity(id,name,rank,color,stars,effect)
+Pool(id,name,description,cover,entries,rarityRates,mode,rules,resource,schedule,enabled)
+PoolEntry(cardId,weight,stock,enabled)
+DrawBatch(id,poolId,time,configSnapshot,results,resourceDelta)
+Collection(cardId,count,firstAt,lastAt); acquisition ledger retains source pool.
+PityState(groupId,counters,guaranteeFlags); Wallet(id,balance); Asset(id,blob,mime); Showcase(id,name,layout,background); Settings.
+## 正確性
+每次抽卡在同一 IndexedDB readwrite transaction 驗證當前狀態、計算結果、更新資源/庫存/保底/收藏/歷史；以 batch ID 去重，提交成功後才演出。多抽逐張套用規則；保底優先序與特殊衝突需專項規格。禁止空池、負權重、非有限數值、無候選稀有度、超額抽取；失敗不扣資源。歷史快照保留當時資料。模擬不改正式資料。
+## 安全及備份
+不將本機上傳資料提交公開 GitHub；不存密碼或 token。圖片/音訊驗證格式與大小，使用安全 DOM API，禁止注入 HTML；外部圖像跨域可能影響圖片匯出。備份含 schema 版本、媒體及資料；匯入前驗證、顯示衝突與確認，失敗回滾。處理 quota 與清除資料風險；不保證跨裝置同步。無現金交易。
+## 測試
+單元：等機率/權重/稀有度、零機率、無效池、保底邊界、資源不足、庫存耗盡、批次一致性。
+整合：新增→抽卡→收藏→刷新→備份還原、跳過動畫不重發、改名不改歷史、刪除/重置確認、多分頁競爭。
+UI：鍵盤、低動態、手機與桌面、音訊播放限制、儲存失敗。
+部署：相對路徑適用 GitHub Pages 專案子路徑；正式網站尚未開通。
