@@ -1,10 +1,10 @@
 # 美術資產清單與使用規範
-本次僅使用使用者提供的原始素材，不引入外部素材或重設角色。素材包已提供，但 ZIP 超過執行環境的 32 MiB 附件傳輸上限。交接分支目前缺少 `assets/`、`design/` 與 `asset-manifest.json`，下列路徑與規格為交接清單，素材包實際內容尚待查驗。
+本次僅使用使用者提供的原始素材，不引入外部素材或重設角色。`assets/` 的 16 個檔案與原始 `asset-manifest.json` 已入庫。`design.zip` 超過執行環境的 32 MiB 附件傳輸上限，清單中 `design/` 的 15 張圖尚待入庫，包含兩張首頁母版、收藏及工坊圖稿、結果與個人中心參考、元件參考及品牌圖稿。
 
-取得可讀取的素材包後，保留原始圖片、尺寸、檔名與目錄結構，依 `asset-manifest.json` 驗證 SHA256、尺寸、圖片模式及 alpha 範圍，並目視檢查透明邊緣、Logo、水獺與三視圖的一致性、純魔法陣卡背及 N／R／SR／SSR／UR 五張徽章。驗證結果與缺件更新至既有設計交接分支及 PR #1。
+`assets/` 全部 16 個檔案的位元組數與 SHA256 符合清單，15 張 PNG 的尺寸、色彩模式及 alpha 範圍符合清單。ICO 可解碼為 16、32、48、64 px，清單僅提供檔案大小與 SHA256。已在奶油白與藍紫背景預覽 Logo、水獺、卡背與徽章，確認純魔法陣卡背沒有水獺，五種徽章的文字可辨。橫式 Logo 在深底的字標對比偏弱，實際顯示尺寸仍待驗收。Logo 與品牌母版、水獺與三視圖的一致性，須等 `design/` 入庫後核對。
 |路徑|狀態|
 |---|---|
-|design/desktop/home.png、design/mobile/home.png|唯一 UI 母版原圖|
+|design/desktop/home.png、design/mobile/home.png|唯一 UI 母版。依清單分別為 1448×1086、941×1672，均為全不透明 RGBA，待原圖驗證|
 |design/desktop/collection.png、design/mobile/collection.png|改版參考；卡面比例等依 DESIGN_SYSTEM|
 |design/desktop/workshop.png、design/mobile/workshop.png|改版參考|
 |design/desktop/results-reference.png、design/mobile/results-reference.png|內容參考，外觀待統一|
@@ -13,7 +13,7 @@
 |design/brand/concept-b.png、asset-board.png、mascot-turnaround.png（同資料夾）|品牌、整體美術及角色母版|
 |assets/brand/logo-emblem.png、logo-horizontal.png、logo-simple.png、app-icon.png|獨立生成候選；RGBA|
 |assets/brand/favicon.png、favicon.ico|簡化 Logo 衍生，64px 及多尺寸 ICO|
-|assets/mascot/otter.png|獨立角色候選，須與三視圖確認|
+|assets/mascot/otter.png|已入庫的獨立角色候選，須與三視圖確認|
 |assets/cards/card-back.png|最新版純魔法陣，不含水獺；1024×1536 RGB|
 |assets/effects/summon-circle.png|獨立魔法陣，1536×1024 RGBA|
 |assets/rarity/sheet.png、n.png、r.png、sr.png、ssr.png、ur.png|原圖集及按透明間隙切割的五張徽章|
