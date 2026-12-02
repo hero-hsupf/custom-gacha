@@ -19,4 +19,4 @@
 
 ## STEP 3.2.7 設計交接
 - 額外閱讀 docs/DESIGN_SYSTEM.md、docs/ASSETS.md、docs/USER_FLOW.md、docs/V0.1_ACCEPTANCE.md。以兩張首頁母版為最高外觀依據，依規格統一固定導覽，禁止自行重設角色、引用外部美術、將整張 UI 圖當可操作頁面或加入未確認貨幣/等級系統。
-- `assets/` 與原始素材清單已入庫，`design/` 仍待入庫驗證。依 docs/ASSETS.md 核對實際檔案並保留原始首頁母版。缺少時標記 placeholder，不得假稱視覺驗收完成。V0.1 僅 UI shell 與示例，真實抽卡及儲存留到規劃版本。遵守基本無障礙及響應式驗收。
+- `assets/`、`design/` 與原始素材清單已入庫，31 個圖檔均已核對。依 docs/ASSETS.md 使用素材並保留原始首頁母版；未核准或缺少的獨立素材依規格標記 placeholder。V0.1 僅 UI shell 與示例，真實抽卡及儲存留到規劃版本。遵守基本無障礙及響應式驗收。

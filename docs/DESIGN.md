@@ -14,4 +14,4 @@
 提供空狀態、明確錯誤、焦點管理、鍵盤操作、可讀標籤、低動態、重要操作確認。圖片與音訊需有使用權；未取得卡預設神秘顯示。多語言保留後續擴充。
 
 ## STEP 3.2.7 更新（優先規範）
-使用者指定的 `design/desktop/home.png` 與 `design/mobile/home.png` 是唯一 UI 母版。原暫定 token 與導覽規劃若有衝突，以 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) 為準。Concept B 魔法徽章風；預設奶油柔白內容、藍紫金色導覽。桌面七項左欄，手機四項底導；個人中心由桌面右上頭像進入。卡背僅使用純魔法陣。見 [素材清單](ASSETS.md)、[使用者流程](USER_FLOW.md)、[V0.1 驗收](V0.1_ACCEPTANCE.md)。`assets/` 與原始素材清單已入庫，`design/` 原始母版與參考稿尚待入庫與驗證。其他畫面依母版及規範修正。所有長期 PRD 需求保留。
+使用者指定的 [`design/desktop/home.png`](../design/desktop/home.png) 與 [`design/mobile/home.png`](../design/mobile/home.png) 是唯一 UI 母版。原暫定 token 與導覽規劃若有衝突，以 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) 為準。Concept B 魔法徽章風；預設奶油柔白內容、藍紫金色導覽。桌面七項左欄，手機四項底導；個人中心由桌面右上頭像進入。卡背僅使用純魔法陣。見 [素材清單](ASSETS.md)、[使用者流程](USER_FLOW.md)、[V0.1 驗收](V0.1_ACCEPTANCE.md)。`assets/`、`design/` 與原始素材清單已入庫並完成檔案驗證。其他畫面供內容及元件參考，依母版及規範修正。所有長期 PRD 需求保留。
