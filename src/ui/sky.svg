@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 490" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <pattern id="starfield" width="192" height="148" patternUnits="userSpaceOnUse">
+      <g fill="#fff5d6">
+        <circle cx="11" cy="23" r="1.4"/><circle cx="51" cy="69" r="1.8"/><circle cx="92" cy="20" r="1"/>
+        <circle cx="128" cy="109" r="1.4"/><circle cx="182" cy="39" r="2"/><circle cx="57" cy="127" r="1"/>
+        <circle cx="158" cy="72" r="1"/><circle cx="14" cy="108" r="1"/><circle cx="83" cy="83" r="1.2"/>
+        <path d="M121 36q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8ZM29 81q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6ZM171 119q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5Z"/>
+      </g>
+    </pattern>
+    <linearGradient id="clouds" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#ffedca"/><stop offset=".43" stop-color="#c3b3dd"/>
+      <stop offset="1" stop-color="#7a6ca6"/>
+    </linearGradient>
+    <linearGradient id="castle" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#261e4b"/><stop offset="1" stop-color="#655a97"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#starfield)" opacity=".7" d="M0 0h1100v490H0z"/>
+  <path d="M480 109q261-85 402-58M480 110q268-86 515-58" fill="none" stroke="#c9c3f0" opacity=".3"/>
+  <g transform="translate(855 54)" fill="url(#castle)">
+    <path d="M25 151V97H6l28-42 26 42H45v19h23V73H56l27-49 27 49H98v16h15V48h-9l20-42 20 42h-9v59h22V82h-10l23-40 23 40h-10v55h22V99h-10l22-35 21 35h-9v57H25z"/>
+    <path d="M115 64h6v12h-6zm14 0h5v12h-5zM79 88h7v16h-7zm87 13h7v15h-7zm-132 8h5v11h-5z" fill="#f5d889" opacity=".83"/>
+  </g>
+  <path fill="url(#clouds)" opacity=".85" d="M0 345q50-27 98 14 26-29 65-20 31 6 44 38 36-28 78-17 38 10 55 37 45-16 91 13 31-12 69 18 48-35 112-19 53-40 122-24 25-41 87-31 17-41 57-48 36-5 62 20 26-38 76-40 61-2 84 38v166H0z"/>
+  <path fill="#ebdff4" opacity=".58" d="M0 416q42-42 88-7 21-22 55-16 47 5 62 42 28-20 64-14 29 6 47 32 40-19 88 22 79-29 130 15H0zm1100-40q-67-35-115 16-43-17-69 23-46-20-77 21-59-12-91 26-65-28-111 28h463z"/>
+  <path fill="#fff4d5" opacity=".52" d="M0 461q52-30 95 2 43-17 82 27H0zm1100-22q-64-16-103 21-53-15-100 30h203z"/>
+</svg>

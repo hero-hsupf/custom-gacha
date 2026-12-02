@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#45436e">
+  <title>召喚首頁 · Custom Gacha</title>
+  <link rel="icon" href="./assets/brand/favicon.ico">
+  <link rel="stylesheet" href="./src/ui/styles.css">
+  <script type="module" src="./src/ui/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳至主要內容</a>
+  <aside class="sidebar" id="sidebar"></aside>
+  <header class="topbar" id="topbar"></header>
+  <main id="main" tabindex="-1"></main>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="手機導覽"></nav>
+  <dialog class="modal" id="details-dialog" aria-labelledby="dialog-title">
+    <div class="modal-heading">
+      <h2 id="dialog-title"></h2>
+      <form method="dialog"><button class="icon-button" aria-label="關閉" autofocus>×</button></form>
+    </div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <noscript><p>請啟用 JavaScript 以使用 Custom Gacha 網站原型。</p></noscript>
+</body>
+</html>
