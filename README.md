@@ -11,7 +11,9 @@
 
 首頁可切換三個示範卡池，並從「機率詳情」查閱各卡池的示例機率。桌面固定左側導覽，手機固定底部導覽。單次與十連召喚在原型中維持停用，實際抽卡及持久化留到後續版本。
 
-執行 `npm test` 檢查導覽、路由、機率與素材。另可在開發伺服器執行中，以已安裝 Playwright 的 Python 環境執行 `python3 tests/browser_smoke.py --chromium /usr/bin/chromium`，並依環境調整 Chromium 路徑。加上 `--screenshots <資料夾>` 可輸出兩張驗收截圖。
+Cloud Web preview 需要先在環境設定的 **HTTP Previews** 加入 3000 並套用到目前對話。伺服器須以 `npm run dev -- --host 0.0.0.0 --port 3000` 啟動，再使用平台提供的驗證預覽網址。跨終端保留服務時，將輸出寫入持續可用的日誌檔。
+
+執行 `npm test` 檢查導覽、路由、機率與素材，執行 `python3 tests/preview_server_test.py` 檢查終端日誌管線關閉時的 HTTP 回應。另可在伺服器執行中，以已安裝 Playwright 的 Python 環境執行 `python3 tests/browser_smoke.py --chromium /usr/bin/chromium`，並依環境調整 Chromium 路徑。加上 `--screenshots <資料夾>` 可用瀏覽器原生裝置像素比輸出四張 PNG，包含桌面與手機各一張首屏與完整頁面。
 
 ## 文件
 - [完整需求](docs/PRD.md)

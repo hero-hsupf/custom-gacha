@@ -16,6 +16,19 @@ def verify_layout(page, width, height, mobile):
     if mobile:
         box = nav.bounding_box()
         assert abs(box["y"] + box["height"] - height) < 1
+        assert [text.strip() for text in nav.get_by_role("link").all_text_contents()] == ["召喚", "收藏", "工坊", "我的"]
+        heading = page.locator(".hero-heading").bounding_box()
+        art = page.locator(".hero-scene").bounding_box()
+        assert heading["y"] + heading["height"] <= art["y"]
+        for selector, minimum_gap in (("img", 6), ("span", 6)):
+            boxes = [element.bounding_box() for element in page.locator(f".rate-list li > {selector}").all()]
+            assert len(boxes) == 5
+            for first, second in zip(boxes, boxes[1:]):
+                assert second["x"] - (first["x"] + first["width"]) >= minimum_gap
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        details = page.locator(".pool-details").bounding_box()
+        assert details["y"] + details["height"] <= box["y"] - 16
+        page.evaluate("window.scrollTo(0, 0)")
     missing = page.locator("img:visible").evaluate_all(
         "(images) => images.filter(img => !img.complete || !img.naturalWidth).map(img => img.src)"
     )
@@ -98,9 +111,10 @@ def run():
         browser = playwright.chromium.launch(executable_path=args.chromium)
         for width, height in [(1448, 1086), (390, 844), (1280, 800), (360, 800), (767, 800), (768, 800)]:
             mobile = width < 768
+            scale = {1448: 2, 390: 3}.get(width, 1)
             page = browser.new_page(
                 viewport={"width": width, "height": height},
-                device_scale_factor=1, is_mobile=mobile, has_touch=mobile,
+                device_scale_factor=scale, is_mobile=mobile, has_touch=mobile,
                 reduced_motion="reduce",
             )
             errors = []
@@ -113,7 +127,12 @@ def run():
             nav = verify_layout(page, width, height, mobile)
             if width in (1448, 390):
                 if args.screenshots:
-                    page.screenshot(path=args.screenshots / f"summon-{width}x{height}.png")
+                    name = f"summon-{width}x{height}"
+                    page.screenshot(path=args.screenshots / f"{name}.png", scale="device")
+                    if mobile:
+                        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+                    page.screenshot(path=args.screenshots / f"{name}-full.png", full_page=True, scale="device")
+                    page.evaluate("window.scrollTo(0, 0)")
                 verify_interactions(page, nav, mobile)
                 page.wait_for_load_state("networkidle")
                 verify_layout(page, width, height, mobile)

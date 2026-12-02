@@ -40,23 +40,25 @@ function homeView() {
         <div class="heading-ornament" aria-hidden="true">✦</div>
         <p>${pool.subtitle}</p>
       </header>
-      <div class="hero-art" aria-hidden="true">
-        <div class="moon-glow"></div>
-        <img class="summon-circle" src="${asset('effects/summon-circle.png')}" alt="">
-        <img class="hero-mascot" src="${mascot}" alt="">
-        <img class="hero-card hero-card-echo" src="${cover}" alt="">
-        <img class="hero-card hero-card-front" src="${cover}" alt="">
-      </div>
-      <p class="mascot-note">歡迎來到「${pool.name}」！<br>一起召喚充滿魔法的卡牌吧！</p>
-      <div class="pool-steppers">
-        <button class="icon-button stepper" type="button" data-step="-1" aria-label="上一個卡池">${icon('left')}</button>
-        <button class="icon-button stepper" type="button" data-step="1" aria-label="下一個卡池">${icon('right')}</button>
+      <div class="hero-scene">
+        <div class="hero-art" aria-hidden="true">
+          <div class="moon-glow"></div>
+          <img class="summon-circle" src="${asset('effects/summon-circle.png')}" alt="">
+          <img class="hero-mascot" src="${mascot}" alt="">
+          <img class="hero-card hero-card-echo" src="${cover}" alt="">
+          <img class="hero-card hero-card-front" src="${cover}" alt="">
+        </div>
+        <p class="mascot-note">歡迎來到「${pool.name}」！<br>一起召喚充滿魔法的卡牌吧！</p>
+        <div class="pool-steppers">
+          <button class="icon-button stepper" type="button" data-step="-1" aria-label="上一個卡池">${icon('left')}</button>
+          <button class="icon-button stepper" type="button" data-step="1" aria-label="下一個卡池">${icon('right')}</button>
+        </div>
       </div>
       <div class="hero-board">
         <dl class="pool-modes panel">
           <div><dt>召喚模式</dt><dd>${icon('cards')}稀有度機率抽卡</dd></div>
           <div><dt>活動模式</dt><dd><span class="infinity" aria-hidden="true">∞</span>無限免費抽卡</dd></div>
-          <div><dt>標準演出時間</dt><dd>${icon('play')}標準演出 3–5 秒</dd></div>
+          <div><dt>標準演出時間</dt><dd>${icon('play')}<span><span class="duration-prefix">標準演出 </span>3–5 秒</span></dd></div>
         </dl>
         <div class="hero-bottom">
           <section class="rate-preview panel" aria-labelledby="rate-heading">
