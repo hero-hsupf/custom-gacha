@@ -1,0 +1,328 @@
+[
+  {
+    "path": "assets/brand/app-icon.png",
+    "bytes": 3058174,
+    "sha256": "657f6d05ccc6141ff4d10a61d9f185f32fe5a6adfcabcbb8626723cf3916fa75",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/brand/favicon.ico",
+    "bytes": 11977,
+    "sha256": "9dcf535cf4040ffe53d2f5f04d46f7482a55edd0d1a70879e9e5d336589c8a42"
+  },
+  {
+    "path": "assets/brand/favicon.png",
+    "bytes": 5675,
+    "sha256": "be3d3e21ce36e1cb3e8bdc161bd63c22e4ab050e5fbe692df0d1a9f8cbd716e3",
+    "width": 64,
+    "height": 64,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/brand/logo-emblem.png",
+    "bytes": 2430313,
+    "sha256": "cab9485d8738dc196ae81367893cc60c02f08f93e4d8b179d7829b502eaa26fb",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/brand/logo-horizontal.png",
+    "bytes": 1689808,
+    "sha256": "c17e4ae9606ce1e696be908582d7463c3bc3b495d97bf67f843b47635b4f6828",
+    "width": 2172,
+    "height": 724,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/brand/logo-simple.png",
+    "bytes": 1047429,
+    "sha256": "882eeaf388d4cc9d2b3ca27428fcade83a59002af122aefcffa4029462647ac7",
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/cards/card-back.png",
+    "bytes": 2896157,
+    "sha256": "d3f22b80718da61701a98cea7902768673324b0fa04a28ee109e2d52da0c9808",
+    "width": 1024,
+    "height": 1536,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "assets/effects/summon-circle.png",
+    "bytes": 2395406,
+    "sha256": "9e4edb6af05061fec7c04aa401ccbedbed8eed3c3b7db3652883e937ef9b832b",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      254
+    ]
+  },
+  {
+    "path": "assets/mascot/otter.png",
+    "bytes": 2048997,
+    "sha256": "a620c3d9bd6822303681896b54d3f22ffda7921134d87602fcd477a76d979647",
+    "width": 1312,
+    "height": 1199,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/rarity/n.png",
+    "bytes": 226903,
+    "sha256": "ea58eeb422fe4a07c8e7eb9152b94a75daef36c3f41a9efced0a54c99e8db998",
+    "width": 407,
+    "height": 693,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/rarity/r.png",
+    "bytes": 231680,
+    "sha256": "2ef52e64f789274ceed18a169caa2c5da11683f29a69ef2cd30bae24b2b0aacd",
+    "width": 401,
+    "height": 699,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/rarity/sheet.png",
+    "bytes": 1406443,
+    "sha256": "1237051bd93fa130c6989558211a3e88a9bf8d1e225015c37a4415789bd4328c",
+    "width": 2172,
+    "height": 724,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/rarity/sr.png",
+    "bytes": 230912,
+    "sha256": "5307b49e7df06556b8e119c247a66f6177af9dd23b4e0c12291ca9a9e7e70dac",
+    "width": 406,
+    "height": 682,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/rarity/ssr.png",
+    "bytes": 307386,
+    "sha256": "3e696f3acb2f770855e0b68942884702ddeae05f3412377821902dc367c2756c",
+    "width": 422,
+    "height": 705,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/rarity/ur.png",
+    "bytes": 354539,
+    "sha256": "7165622919a5577872e52c1d2769b383576ba624c6f41e8bf7f565a88702d7f8",
+    "width": 472,
+    "height": 685,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "path": "assets/ui/decorations-sheet.png",
+    "bytes": 2596936,
+    "sha256": "e890bd8cefe71a32c2253385f22ab8e3937baa09e8ba4ee62fa4174333e6e279",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      0,
+      252
+    ]
+  },
+  {
+    "path": "design/brand/asset-board.png",
+    "bytes": 2613445,
+    "sha256": "a9b570a5ddfb93c2e5549d7a78c96f166d8579db752066b4abb0095be727d408",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      229,
+      252
+    ]
+  },
+  {
+    "path": "design/brand/concept-b.png",
+    "bytes": 2235582,
+    "sha256": "62908fa37e707604f1a1019cb60c912f06169400c677443ed134feb1b3a58ac6",
+    "width": 1122,
+    "height": 1402,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/brand/mascot-turnaround.png",
+    "bytes": 2362733,
+    "sha256": "548cf0a4281ebc7cf4dc7ac4688d828746e1ef054262b39ee6ca93007391e70c",
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/components/desktop-reference.png",
+    "bytes": 2387200,
+    "sha256": "57a20653852070633342a400e449aec0cde12fca3cdd7a37e2295e9cdbc822d4",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/components/mobile-reference.png",
+    "bytes": 2309114,
+    "sha256": "7061e9c1d862a1989fa66eb37d06d4e564a0e60c505014ec31032d04741168c5",
+    "width": 941,
+    "height": 1672,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/desktop/collection.png",
+    "bytes": 2501376,
+    "sha256": "f997520f068bd54407f7beb2656063d8dfb5ff7df79517cb81cf20ba3f51094e",
+    "width": 1448,
+    "height": 1086,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/desktop/home.png",
+    "bytes": 3586593,
+    "sha256": "702a2ad1fc625f5d7015abca53512763883cf047882a79dbb25de2b30dfa7cab",
+    "width": 1448,
+    "height": 1086,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      255,
+      255
+    ]
+  },
+  {
+    "path": "design/desktop/profile-reference.png",
+    "bytes": 2409414,
+    "sha256": "064af5cbec827543bba7a5f5cdc5cc134038885f528dec5293e21aaa7eef5e47",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/desktop/results-reference.png",
+    "bytes": 2664305,
+    "sha256": "737c85c0c58ed0cec4ba8a1ac87e6d7b044eab0e008d94c55355334603777376",
+    "width": 1672,
+    "height": 941,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/desktop/workshop.png",
+    "bytes": 2356621,
+    "sha256": "fc215724371bd2ef9c1a7cc1ec3e677e97408e91eb03cc73537a8b7e36524925",
+    "width": 1448,
+    "height": 1086,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/mobile/collection.png",
+    "bytes": 2474235,
+    "sha256": "c24a0ab7d875f2f33bd7dad6befef68bf62139095af4adf31049be5fec9eec23",
+    "width": 1024,
+    "height": 1536,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/mobile/home.png",
+    "bytes": 3388049,
+    "sha256": "947cb4ac0679152468399628725954c13071df1e4aa60759eca5f25da831c0e2",
+    "width": 941,
+    "height": 1672,
+    "mode": "RGBA",
+    "alpha_extrema": [
+      255,
+      255
+    ]
+  },
+  {
+    "path": "design/mobile/profile-reference.png",
+    "bytes": 2456675,
+    "sha256": "2ec4b61ea3d3c3e6a70e145c6c795362680b8652e4958a238041b16f88ba8133",
+    "width": 941,
+    "height": 1672,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/mobile/results-reference.png",
+    "bytes": 2643422,
+    "sha256": "6c982eeaba4a04152559276a9b3fd0b2b5bea8a7c207739fdb57479d93b0f57b",
+    "width": 941,
+    "height": 1672,
+    "mode": "RGB",
+    "alpha_extrema": null
+  },
+  {
+    "path": "design/mobile/workshop.png",
+    "bytes": 2302586,
+    "sha256": "c3fb663b725e5435f4a8456ca5d63d2c7b13288cf8558cc0385986564c5a9172",
+    "width": 1024,
+    "height": 1536,
+    "mode": "RGB",
+    "alpha_extrema": null
+  }
+]
