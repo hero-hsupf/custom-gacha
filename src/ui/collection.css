@@ -1,0 +1,106 @@
+.collection-banner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 164px;
+  overflow: hidden;
+  padding: 20px 16px;
+  text-align: center;
+  color: var(--cream);
+  background:
+    radial-gradient(ellipse at center, #251e54df, #211d3878 50%, transparent 80%),
+    url("../../assets/backgrounds/summon-desktop.png") center 58% / cover no-repeat,
+    var(--nav);
+}
+
+.collection-banner-title { position: relative; text-shadow: 0 2px 4px #211a39; }
+.collection-banner h1 { font-size: clamp(2rem, 3.5vw, 3.2rem); color: #ffe9ac; }
+.collection-banner p { margin-top: 6px; }
+.collection-banner img { position: absolute; object-fit: contain; pointer-events: none; }
+.collection-banner-book {
+  inset: auto auto -15px 9%;
+  width: 104px;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 8px 12px #2a21438c);
+}
+.collection-banner-mascot { inset: auto 7% -32px auto; width: 196px; }
+
+.collection-layout {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+.collection-panel-heading { flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px; }
+.collection-sample-label {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  background: #fff1d4;
+  color: #64462e;
+  font-size: .875rem;
+  font-weight: 700;
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(8px, 1.15vw, 14px);
+  padding: 16px;
+}
+.collection-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 7px 6px 9px;
+  border: 1px solid #d9bb7e;
+  border-radius: 12px;
+  background: linear-gradient(#fffbf0, #f9ebd7);
+}
+.collection-card-art { width: 100%; aspect-ratio: 2/3; object-fit: contain; object-position: center top; }
+.collection-card-caption {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-top: -8px;
+  padding: 0 2px;
+  text-align: center;
+}
+.collection-card-caption .rarity-badge { width: 64px; height: 64px; object-fit: contain; }
+.collection-card-caption h3 {
+  width: 100%;
+  border: 1px solid #dfc797;
+  border-radius: 12px;
+  padding: 4px 2px;
+  background: #fff7e8;
+  font-size: .95rem;
+  overflow-wrap: anywhere;
+}
+
+.collection-empty { padding: 24px 16px 20px; }
+.collection-empty img { width: 52px; height: 52px; object-fit: contain; }
+.collection-empty h3 { color: var(--text); font-size: 1.125rem; }
+.collection-empty p { max-width: 24ch; }
+.collection-empty .button { margin-top: 6px; font-size: .95rem; }
+
+@media (min-width: 1120px) {
+  .collection-layout { grid-template-columns: minmax(0, 1fr) minmax(216px, 23%); }
+}
+
+@media (max-width: 767px) {
+  .collection-banner { min-height: 136px; padding: 14px 12px; }
+  .collection-banner h1 { font-size: 1.6rem; }
+  .collection-banner p { max-width: 18ch; font-size: .875rem; margin-inline: auto; }
+  .collection-banner-mascot { inset: auto auto -22px 2%; width: clamp(76px, 23vw, 120px); }
+  .collection-banner-book { inset: auto 4% -12px auto; width: clamp(50px, 15vw, 76px); transform: rotate(11deg); }
+  .collection-layout { gap: 12px; margin-top: 12px; }
+  .collection-panel-heading { padding: 9px 10px; }
+  .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+  .collection-card { padding: 5px 4px 7px; border-radius: 9px; }
+  .collection-card-caption { margin-top: -10px; }
+  .collection-card-caption .rarity-badge { width: 52px; height: 55px; }
+  .collection-card-caption h3 { font-size: .875rem; }
+  .collection-empty { padding: 16px 12px; }
+}

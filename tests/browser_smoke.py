@@ -122,6 +122,50 @@ def verify_interactions(page, nav, mobile):
     expect(home).to_have_attribute("aria-current", "page")
 
 
+def verify_collection(page, nav, width, height, mobile, screenshots):
+    link = nav.get_by_role("link", name="收藏" if mobile else "收藏圖鑑", exact=True)
+    link.click()
+    expect(page.get_by_role("heading", name="收藏圖鑑", level=1)).to_be_focused()
+    expect(link).to_have_attribute("aria-current", "page")
+    expect(page.get_by_text("示範資料 · 5 張")).to_be_visible()
+    expect(page.get_by_role("heading", name="尚無收藏")).to_be_visible()
+
+    grid = page.get_by_role("list", name="示範卡片")
+    expect(grid.get_by_role("listitem")).to_have_count(5)
+    for rarity in ("N", "R", "SR", "SSR", "UR"):
+        expect(grid.get_by_role("img", name=rarity, exact=True)).to_be_visible()
+    page.wait_for_function("""() => [...document.querySelectorAll('.collection-grid img')]
+        .every(img => img.complete && img.naturalWidth > 0)""")
+    assert grid.locator("img").evaluate_all("""images => images.every(img => {
+        const bounds = img.getBoundingClientRect();
+        const card = img.closest('li').getBoundingClientRect();
+        return getComputedStyle(img).objectFit === 'contain' && bounds.width >= 40 &&
+            bounds.left >= card.left && bounds.right <= card.right &&
+            bounds.top >= card.top && bounds.bottom <= card.bottom;
+    })""")
+    assert grid.locator(".collection-card-art").evaluate_all("""images => images.every(img =>
+        Math.abs(img.getBoundingClientRect().width / img.getBoundingClientRect().height - 2 / 3) < 0.01)""")
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+
+    if screenshots and width in (1448, 390):
+        name = f"collection-{width}x{height}"
+        page.screenshot(path=screenshots / f"{name}.png", scale="device")
+    if mobile:
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        cards = grid.get_by_role("listitem")
+        last_row = [card.bounding_box() for card in cards.all()][-2:]
+        nav_top = nav.bounding_box()["y"]
+        assert max(card["y"] + card["height"] for card in last_row) <= nav_top - 12
+        empty = page.locator(".collection-ownership").bounding_box()
+        assert empty["y"] + empty["height"] <= nav_top - 16
+    if screenshots and width in (1448, 390):
+        page.screenshot(path=screenshots / f"{name}-full.png", full_page=True, scale="device")
+
+    page.get_by_role("link", name="返回召喚首頁").click()
+    page.wait_for_url("**/#summon")
+    expect(page.locator(".hero h1")).to_be_focused()
+
+
 def run():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:3000/")
@@ -162,6 +206,7 @@ def run():
                 verify_interactions(page, nav, mobile)
                 page.wait_for_load_state("networkidle")
                 verify_layout(page, width, height, mobile)
+            verify_collection(page, nav, width, height, mobile, args.screenshots)
             assert not errors, errors
             print(f"{width}×{height} 通過")
             page.close()

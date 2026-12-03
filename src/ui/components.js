@@ -47,19 +47,19 @@ export function navLinks(items, current) {
     </a>`).join('');
 }
 
-function badge(rarity) {
+export function rarityBadge(rarity) {
   return `<img class="rarity-badge" src="${asset(`rarity/${rarity.toLowerCase()}.png`)}" alt="${rarity}">`;
 }
 
 export function rates(pool) {
   return `<ul class="rate-list" aria-label="各稀有度的示例機率">${rarities.map((rarity, index) =>
-    `<li>${badge(rarity)}<span>${pool.rates[index].toFixed(2)}%</span></li>`).join('')}</ul>`;
+    `<li>${rarityBadge(rarity)}<span>${pool.rates[index].toFixed(2)}%</span></li>`).join('')}</ul>`;
 }
 
 export function sampleCardList() {
   return `<ul class="sample-cards">${sampleCards.map(({ name, rarity, art }) => `
   <li class="sample-card" data-rarity="${rarity}">
-    <div class="card-face"><img class="card-art" src="${asset(art)}" alt="">${badge(rarity)}</div>
+    <div class="card-face"><img class="card-art" src="${asset(art)}" alt="">${rarityBadge(rarity)}</div>
     <span>${name}</span>
   </li>`).join('')}</ul>`;
 }
