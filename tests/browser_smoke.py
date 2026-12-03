@@ -249,6 +249,74 @@ def verify_collection_controls(page, grid, mobile, screenshots, width, height):
         expect(mystery).to_be_focused()
 
 
+def verify_workshop(page, nav, width, height, mobile, screenshots):
+    workshop = nav.get_by_role("link", name="工坊" if mobile else "創作工坊", exact=True)
+    workshop.click()
+    expect(page.get_by_role("heading", name="創作工坊", level=1)).to_be_focused()
+    expect(workshop).to_have_attribute("aria-current", "page")
+    expect(page.get_by_text("原型 · 尚未儲存")).to_be_visible()
+    save = page.get_by_role("button", name="儲存卡片")
+    expect(save).to_be_disabled()
+    editor = page.get_by_role("region", name="卡片編輯器")
+    preview = page.get_by_role("region", name="即時卡片預覽")
+    form_box, preview_box = editor.bounding_box(), preview.bounding_box()
+    if mobile:
+        assert preview_box["y"] >= form_box["y"] + form_box["height"]
+    else:
+        assert preview_box["x"] >= form_box["x"] + form_box["width"]
+        assert abs(preview_box["y"] - form_box["y"]) < 1
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+
+    name = editor.get_by_role("textbox", name="卡片名稱")
+    for control in (name, editor.get_by_label("示範圖片"), editor.get_by_label("選擇本機圖片"), save):
+        assert control.bounding_box()["height"] >= 44
+    assert all(option.bounding_box()["width"] >= 44 for option in editor.locator(".workshop-rarity-options label").all())
+    if width in (1448, 390):
+        name.fill("<測試卡>")
+        expect(preview.get_by_role("heading", name="<測試卡>", exact=True)).to_be_visible()
+        name.fill(" ")
+        expect(preview.get_by_role("heading", name="未命名卡片")).to_be_visible()
+        name.fill("星光魔法書")
+        ssr = editor.get_by_role("radio", name="SSR")
+        ssr.focus()
+        page.keyboard.press("Space")
+        expect(ssr).to_be_checked()
+        expect(preview.get_by_role("img", name="SSR", exact=True)).to_be_visible()
+
+        image = preview.get_by_role("img", name="預覽卡面")
+        file = editor.get_by_label("選擇本機圖片")
+        fixture = Path(__file__).resolve().parents[1] / "assets/cards/card-r-potion.png"
+        file.set_input_files(fixture)
+        expect(image).to_have_attribute("src", re.compile(r"^blob:"))
+        expect(editor.get_by_role("status")).to_have_text("本機圖片已載入預覽。")
+        assert image.evaluate("(img) => img.naturalWidth > 0")
+        valid_url = image.get_attribute("src")
+        file.set_input_files({"name": "invalid.png", "mimeType": "image/png", "buffer": b"invalid"})
+        expect(editor.get_by_role("status")).to_have_text("這個檔案無法顯示，請選擇可讀取的圖片。")
+        expect(image).to_have_attribute("src", valid_url)
+        editor.get_by_label("示範圖片").select_option("cards/card-ssr-spellbook.png")
+        expect(image).to_have_attribute("src", re.compile(r"/cards/card-ssr-spellbook\.png$"))
+        image.evaluate("(img) => img.decode()")
+        expect(editor.get_by_role("status")).to_be_hidden()
+
+    if screenshots and width in (1448, 390):
+        page.evaluate("window.scrollTo(0, 0)")
+        page.screenshot(path=screenshots / f"workshop-{width}x{height}.png", scale="device")
+    if mobile:
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        box = preview.bounding_box()
+        assert box["y"] + box["height"] <= nav.bounding_box()["y"] - 16
+    if screenshots and width in (1448, 390):
+        page.screenshot(path=screenshots / f"workshop-{width}x{height}-full.png", full_page=True, scale="device")
+
+    if width in (1448, 390):
+        nav.get_by_role("link", name="召喚" if mobile else "召喚首頁", exact=True).click()
+        expect(page.locator(".hero h1")).to_be_focused()
+        workshop.click()
+        expect(name).to_have_value("月光雲海")
+        expect(editor.get_by_role("radio", name="SR", exact=True)).to_be_checked()
+
+
 def run():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:3000/")
@@ -290,6 +358,7 @@ def run():
                 page.wait_for_load_state("networkidle")
                 verify_layout(page, width, height, mobile)
             verify_collection(page, nav, width, height, mobile, args.screenshots)
+            verify_workshop(page, nav, width, height, mobile, args.screenshots)
             assert not errors, errors
             print(f"{width}×{height} 通過")
             page.close()

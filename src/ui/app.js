@@ -2,11 +2,13 @@ import { pools, rarities, readRoute, secondaryPages, wrapPool } from './data.js'
 import { asset, icon, navLinks, rates, sampleCardList } from './components.js';
 import { renderShell } from './shell.js';
 import { bindCollection, collectionView } from './collection.js';
+import { bindWorkshop, workshopView } from './workshop.js';
 
 const main = document.querySelector('main');
 const dialog = document.querySelector('#details-dialog');
 let activePool = 0;
 let dialogTrigger;
+let disposePage;
 
 const cover = asset('cards/card-back.png');
 const mascot = asset('mascot/otter-summoner.png');
@@ -90,10 +92,6 @@ function emptyView(page) {
     <header class="page-heading"><h1 tabindex="-1">${title}</h1><a class="text-link" href="#summon">返回召喚首頁</a></header>
     ${page === 'profile' ? `<nav class="profile-links" aria-label="個人中心導覽">${navLinks(profileLinks, page)}</nav>` : ''}
     <div class="empty-state">${icon(symbol)}<h2>${heading}</h2><p>${description}</p></div>
-    ${page === 'workshop' ? `<section class="workshop-preview"><h2>工坊功能預覽</h2>
-      <ul><li>卡片</li><li>卡池</li><li>稀有度</li><li>機率</li><li>演出與音訊</li></ul>
-      <label>卡片名稱（示例） <input type="text" value="星夜魔法書" readonly></label>
-    </section>` : ''}
   </section>`;
 }
 
@@ -107,16 +105,18 @@ function poolListView() {
   </section>`;
 }
 
-const pageViews = { summon: homeView, pools: poolListView, collection: collectionView };
+const pageViews = { summon: homeView, pools: poolListView, collection: collectionView, workshop: workshopView };
+const pageBindings = { collection: bindCollection, workshop: bindWorkshop };
 
 function renderRoute(moveFocus = false) {
   const { page, poolIndex } = readRoute(location.hash);
   if (poolIndex >= 0) activePool = poolIndex;
   if (dialog.open) dialog.close();
+  disposePage?.();
   renderShell(page);
   const view = pageViews[page] ?? emptyView;
   main.innerHTML = view(page);
-  if (page === 'collection') bindCollection(main);
+  disposePage = pageBindings[page]?.(main);
   const heading = main.querySelector('h1');
   document.title = `${page === 'summon' ? '召喚首頁' : heading.textContent} · Custom Gacha`;
   if (moveFocus) {
