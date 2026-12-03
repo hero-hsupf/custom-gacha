@@ -5,8 +5,26 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 
+def verify_rate_panel(page):
+    panel = page.locator(".rate-preview").bounding_box()
+    heading = page.locator(".rate-preview h2").bounding_box()
+    assert heading["y"] - panel["y"] >= 28
+    badges = page.locator(".rate-list .rarity-badge")
+    assert badges.evaluate_all("(images) => images.every(img => getComputedStyle(img).objectFit === 'contain')")
+    for selector in ("img", "span"):
+        boxes = [element.bounding_box() for element in page.locator(f".rate-list li > {selector}").all()]
+        assert len(boxes) == 5
+        for first, second in zip(boxes, boxes[1:]):
+            assert second["x"] - (first["x"] + first["width"]) >= 6
+        for content in boxes:
+            assert content["x"] - panel["x"] >= 12
+            assert panel["x"] + panel["width"] - content["x"] - content["width"] >= 12
+            assert panel["y"] + panel["height"] - content["y"] - content["height"] >= 16
+
+
 def verify_layout(page, width, height, mobile):
     assert page.evaluate("document.documentElement.scrollWidth") == width
+    verify_rate_panel(page)
     nav = page.get_by_role("navigation", name="手機導覽" if mobile else "桌面導覽")
     expect(nav).to_be_visible()
     inactive_nav = page.get_by_role("navigation", name="桌面導覽" if mobile else "手機導覽")
@@ -20,20 +38,6 @@ def verify_layout(page, width, height, mobile):
         heading = page.locator(".hero-heading").bounding_box()
         art = page.locator(".hero-scene").bounding_box()
         assert heading["y"] + heading["height"] <= art["y"]
-        rate_panel = page.locator(".rate-preview").bounding_box()
-        rate_heading = page.locator(".rate-preview h2").bounding_box()
-        assert rate_heading["y"] - rate_panel["y"] >= 28
-        badges = page.locator(".rate-list .rarity-badge")
-        assert badges.evaluate_all("(images) => images.every(img => getComputedStyle(img).objectFit === 'contain')")
-        for selector, minimum_gap in (("img", 6), ("span", 6)):
-            boxes = [element.bounding_box() for element in page.locator(f".rate-list li > {selector}").all()]
-            assert len(boxes) == 5
-            for first, second in zip(boxes, boxes[1:]):
-                assert second["x"] - (first["x"] + first["width"]) >= minimum_gap
-            for content in boxes:
-                assert content["x"] - rate_panel["x"] >= 12
-                assert rate_panel["x"] + rate_panel["width"] - content["x"] - content["width"] >= 12
-                assert rate_panel["y"] + rate_panel["height"] - content["y"] - content["height"] >= 16
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         details = page.locator(".pool-details").bounding_box()
         assert details["y"] + details["height"] <= box["y"] - 16
