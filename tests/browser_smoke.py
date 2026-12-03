@@ -20,11 +20,20 @@ def verify_layout(page, width, height, mobile):
         heading = page.locator(".hero-heading").bounding_box()
         art = page.locator(".hero-scene").bounding_box()
         assert heading["y"] + heading["height"] <= art["y"]
+        rate_panel = page.locator(".rate-preview").bounding_box()
+        rate_heading = page.locator(".rate-preview h2").bounding_box()
+        assert rate_heading["y"] - rate_panel["y"] >= 28
+        badges = page.locator(".rate-list .rarity-badge")
+        assert badges.evaluate_all("(images) => images.every(img => getComputedStyle(img).objectFit === 'contain')")
         for selector, minimum_gap in (("img", 6), ("span", 6)):
             boxes = [element.bounding_box() for element in page.locator(f".rate-list li > {selector}").all()]
             assert len(boxes) == 5
             for first, second in zip(boxes, boxes[1:]):
                 assert second["x"] - (first["x"] + first["width"]) >= minimum_gap
+            for content in boxes:
+                assert content["x"] - rate_panel["x"] >= 12
+                assert rate_panel["x"] + rate_panel["width"] - content["x"] - content["width"] >= 12
+                assert rate_panel["y"] + rate_panel["height"] - content["y"] - content["height"] >= 16
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         details = page.locator(".pool-details").bounding_box()
         assert details["y"] + details["height"] <= box["y"] - 16
@@ -111,7 +120,7 @@ def run():
         args.screenshots.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=args.chromium)
-        for width, height in [(1448, 1086), (390, 844), (1280, 800), (360, 800), (767, 800), (768, 800)]:
+        for width, height in [(1448, 1086), (390, 844), (1280, 800), (360, 800), (320, 700), (767, 800), (768, 800)]:
             mobile = width < 768
             scale = {1448: 2, 390: 3}.get(width, 1)
             page = browser.new_page(

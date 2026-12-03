@@ -291,20 +291,20 @@ main { max-width: 1560px; padding: 0 clamp(14px, 1.7vw, 24px) 28px; }
   .hero-bottom { grid-template-columns: minmax(0, 1fr); }
   .pool-modes { width: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: 9px; }
   .pool-modes > div { padding: 3px 4px; }
-  .pool-modes dt { font-size: .69rem; }
-  .pool-modes dd { font-size: .76rem; gap: 3px; }
+  .pool-modes dt { font-size: .65rem; }
+  .pool-modes dd { font-size: .72rem; gap: 3px; }
   .duration-prefix { display: none; }
-  .pool-modes .icon { width: 1em; }
-  .rate-preview { width: auto; padding: 12px 8px 9px; border-radius: 9px; }
-  .rate-preview h2 { font-size: .82rem; }
-  .rate-list { gap: 6px; margin-top: 2px; }
-  .rate-list li { gap: 3px; font-size: .82rem; font-variant-numeric: tabular-nums; }
-  .rate-list .rarity-badge { width: 42px; }
+  .pool-modes .icon { width: .95em; height: .95em; }
+  .rate-preview { width: auto; padding: 29px clamp(18px, 5.5vw, 36px) 20px; border-radius: 9px; }
+  .rate-preview h2 { font-size: .78rem; }
+  .rate-list { gap: 6px; margin-top: 1px; }
+  .rate-list li { gap: 2px; font-size: .74rem; font-variant-numeric: tabular-nums; }
+  .rate-list .rarity-badge { width: 34px; height: 50px; aspect-ratio: auto; object-fit: contain; }
   .rate-list span { white-space: nowrap; }
   .draw-actions { text-align: center; margin-top: 1px; }
   .draw-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .draw-buttons .button { min-width: 0; min-height: 50px; }
-  .draw-actions p { margin-inline: auto; }
+  .draw-buttons .button { min-width: 0; min-height: 50px; padding-block: 12px 6px; font-size: .88rem; }
+  .draw-actions p { margin-inline: auto; font-size: .72rem; }
   .pool-indicators { height: 44px; }
   .home-panels { grid-template-columns: 1fr; gap: 8px; }
   .panel-heading { padding: 2px 6px; }
