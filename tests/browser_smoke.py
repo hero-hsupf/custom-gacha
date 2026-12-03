@@ -1,6 +1,7 @@
 """Exercise the static prototype with Playwright and optionally capture both viewports."""
 from argparse import ArgumentParser
 from pathlib import Path
+import re
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -122,6 +123,132 @@ def verify_interactions(page, nav, mobile):
     expect(home).to_have_attribute("aria-current", "page")
 
 
+def verify_collection(page, nav, width, height, mobile, screenshots):
+    link = nav.get_by_role("link", name="收藏" if mobile else "收藏圖鑑", exact=True)
+    link.click()
+    expect(page.get_by_role("heading", name="收藏圖鑑", level=1)).to_be_focused()
+    expect(link).to_have_attribute("aria-current", "page")
+    expect(page.get_by_text("示範資料 · 7 張")).to_be_visible()
+    expect(page.get_by_role("heading", name="尚無收藏")).to_be_visible()
+    progress = page.get_by_role("progressbar", name="示範收藏進度")
+    expect(progress).to_have_attribute("value", "5")
+    expect(progress).to_have_attribute("max", "7")
+    expect(page.get_by_text("5 / 7 · 71.4%")).to_be_visible()
+
+    grid = page.get_by_role("list", name="示範卡片")
+    cards = grid.get_by_role("listitem")
+    expect(cards).to_have_count(7)
+    for rarity in ("N", "R", "SR", "SSR", "UR"):
+        expect(grid.get_by_role("img", name=rarity, exact=True)).to_be_visible()
+    page.wait_for_function("""() => [...document.querySelectorAll('.collection-grid img')]
+        .every(img => img.complete && img.naturalWidth > 0)""")
+    assert grid.locator("img").evaluate_all("""images => images.every(img => {
+        const bounds = img.getBoundingClientRect();
+        const card = img.closest('li').getBoundingClientRect();
+        return getComputedStyle(img).objectFit === 'contain' && bounds.width >= 40 &&
+            bounds.left >= card.left && bounds.right <= card.right &&
+            bounds.top >= card.top - 6 && bounds.bottom <= card.bottom;
+    })""")
+    assert grid.locator(".collection-card-art").evaluate_all("""images => images.every(img =>
+        Math.abs(img.getBoundingClientRect().width / img.getBoundingClientRect().height - 2 / 3) < 0.01)""")
+    assert grid.locator(".collection-card-rarity").evaluate_all("""(badges, mobile) => badges.every(badge => {
+        const box = badge.getBoundingClientRect();
+        const card = badge.closest('button');
+        const art = card.querySelector('.collection-card-art').getBoundingClientRect();
+        const name = card.querySelector('.collection-card-name').getBoundingClientRect();
+        return mobile
+            ? box.top >= art.bottom - 6 && box.bottom <= name.top
+            : Math.abs(box.left + box.width / 2 - (art.left + art.width / 2)) < 1 &&
+                box.top < art.top && box.bottom < art.bottom;
+    })""", mobile)
+    assert grid.locator(".collection-card-name").evaluate_all("""names => names.every(name =>
+        name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight)""")
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+
+    if screenshots and width in (1448, 390):
+        name = f"collection-{width}x{height}"
+        page.screenshot(path=screenshots / f"{name}.png", scale="device")
+    if mobile:
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        last_card = cards.last.bounding_box()
+        nav_top = nav.bounding_box()["y"]
+        assert last_card["y"] + last_card["height"] <= nav_top - 12
+        empty = page.locator(".collection-ownership").bounding_box()
+        assert empty["y"] + empty["height"] <= nav_top - 16
+    if screenshots and width in (1448, 390):
+        page.screenshot(path=screenshots / f"{name}-full.png", full_page=True, scale="device")
+
+    if width in (1448, 390):
+        verify_collection_controls(page, grid, mobile, screenshots, width, height)
+    page.get_by_role("link", name="返回召喚首頁").click()
+    page.wait_for_url("**/#summon")
+    expect(page.locator(".hero h1")).to_be_focused()
+
+
+def verify_collection_controls(page, grid, mobile, screenshots, width, height):
+    cards = grid.get_by_role("listitem")
+    search = page.get_by_role("searchbox", name="搜尋卡名")
+    search.fill("  魔法書  ")
+    expect(cards).to_have_count(1)
+    expect(cards.first).to_contain_text("星夜魔法書")
+    expect(search).to_be_focused()
+    search.fill("不存在的卡名")
+    expect(cards).to_have_count(0)
+    expect(page.get_by_text("找不到符合條件的示範卡片。")).to_be_visible()
+    expect(page.get_by_role("heading", name="尚無收藏")).to_be_visible()
+    search.fill("")
+
+    rarity = page.locator('select[name="rarity"]')
+    status = page.locator('select[name="status"]')
+    order = page.locator('select[name="order"]')
+    rarity.select_option("SR")
+    expect(cards).to_have_count(2)
+    status.select_option("unowned")
+    expect(cards).to_have_count(1)
+    expect(cards.first).to_have_attribute("data-rarity", "SR")
+    expect(cards.first).to_have_attribute("data-owned", "false")
+    expect(cards.first).to_contain_text("???")
+    expect(cards.first.locator(".collection-card-art img")).to_have_attribute("src", re.compile(r"/cards/card-back\.png$"))
+    expect(cards.first.locator(".collection-card-lock")).to_be_visible()
+    expect(cards.first.locator(".rarity-badge")).to_have_count(0)
+    rarity.select_option("")
+    expect(cards).to_have_count(2)
+    status.select_option("owned")
+    expect(cards).to_have_count(5)
+    order.select_option("asc")
+    assert cards.evaluate_all("cards => cards.map(card => card.dataset.rarity)") == ["N", "R", "SR", "SSR", "UR"]
+    order.select_option("desc")
+    assert cards.evaluate_all("cards => cards.map(card => card.dataset.rarity)") == ["UR", "SSR", "SR", "R", "N"]
+    expect(page.get_by_text("5 / 7 · 71.4%")).to_be_visible()
+    status.select_option("")
+
+    book = grid.get_by_role("button", name=re.compile("星夜魔法書"))
+    book.click()
+    details = page.get_by_role("dialog", name="卡片詳情") if mobile else page.get_by_role("region", name="卡片詳情")
+    expect(details.get_by_role("heading", name="星夜魔法書")).to_be_visible()
+    expect(details).to_contain_text("SSR")
+    expect(details).to_contain_text("已收藏 · 示範資料")
+    if screenshots:
+        details.locator("img").evaluate("(img) => img.decode()")
+        page.screenshot(path=screenshots / f"collection-{width}x{height}-detail.png", scale="device")
+    if mobile:
+        expect(details.get_by_role("button", name="關閉詳情")).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(details).to_be_hidden()
+        expect(book).to_be_focused()
+
+    mystery = grid.get_by_role("button", name="???，未收藏的示範卡").first
+    mystery.click()
+    expect(details.get_by_role("heading", name="???", exact=True)).to_be_visible()
+    expect(details).to_contain_text("未收藏 · 示範資料")
+    expect(details.locator(".collection-detail-art img")).to_have_attribute("src", re.compile(r"/cards/card-back\.png$"))
+    expect(details.locator(".collection-card-lock")).to_be_visible()
+    if mobile:
+        details.get_by_role("button", name="關閉詳情").click()
+        expect(details).to_be_hidden()
+        expect(mystery).to_be_focused()
+
+
 def run():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:3000/")
@@ -162,6 +289,7 @@ def run():
                 verify_interactions(page, nav, mobile)
                 page.wait_for_load_state("networkidle")
                 verify_layout(page, width, height, mobile)
+            verify_collection(page, nav, width, height, mobile, args.screenshots)
             assert not errors, errors
             print(f"{width}×{height} 通過")
             page.close()
