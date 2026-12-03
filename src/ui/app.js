@@ -1,7 +1,7 @@
 import { pools, rarities, readRoute, secondaryPages, wrapPool } from './data.js';
 import { asset, icon, navLinks, rates, sampleCardList } from './components.js';
 import { renderShell } from './shell.js';
-import { collectionView } from './collection.js';
+import { bindCollection, collectionView } from './collection.js';
 
 const main = document.querySelector('main');
 const dialog = document.querySelector('#details-dialog');
@@ -116,6 +116,7 @@ function renderRoute(moveFocus = false) {
   renderShell(page);
   const view = pageViews[page] ?? emptyView;
   main.innerHTML = view(page);
+  if (page === 'collection') bindCollection(main);
   const heading = main.querySelector('h1');
   document.title = `${page === 'summon' ? '召喚首頁' : heading.textContent} · Custom Gacha`;
   if (moveFocus) {

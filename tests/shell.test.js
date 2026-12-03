@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import test from 'node:test';
+import { collectionExamples, findCollectionExamples } from '../src/ui/collection-data.js';
 import { asset, navLinks } from '../src/ui/components.js';
 import { desktopNavigation, mobileNavigation, pools, rarities, readRoute, sampleCards, wrapPool } from '../src/ui/data.js';
 
@@ -43,4 +44,19 @@ test('navigation artwork tracks routes on both layouts', () => {
   assert.match(mobile, /href="#profile"[^>]*aria-current="page"[^>]*>\s*<img[^>]*nav-profile\.png/);
   assert.match(desktop, /href="#summon"[^>]*>\s*<img[^>]*nav-summon\.png/);
   assert.match(mobile, /href="#summon"[^>]*>\s*<img[^>]*nav-summon\.png/);
+});
+
+test('collection examples filter by name, rarity, and ownership without changing the sample progress', () => {
+  assert.deepEqual(findCollectionExamples({ query: ' 魔法書 ' }).map(card => card.name), ['星夜魔法書']);
+  assert.deepEqual(findCollectionExamples({ query: '不存在的卡名' }), []);
+  assert.deepEqual(findCollectionExamples({ rarity: 'SR', status: 'unowned' }).map(card => card.id), ['mystery-sr']);
+  assert.equal(collectionExamples.filter(card => card.owned).length, 5);
+  assert.equal(collectionExamples.length, 7);
+  assert.ok(collectionExamples.filter(card => !card.owned).every(card => !card.name && !card.art));
+});
+
+test('collection examples sort from either end of the rarity scale', () => {
+  const criteria = { status: 'owned' };
+  assert.deepEqual(findCollectionExamples({ ...criteria, order: 'asc' }).map(card => card.rarity), rarities);
+  assert.deepEqual(findCollectionExamples({ ...criteria, order: 'desc' }).map(card => card.rarity), [...rarities].reverse());
 });
