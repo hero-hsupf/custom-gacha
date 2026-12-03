@@ -79,6 +79,9 @@ def verify_interactions(page, nav, mobile):
     expect(page.get_by_role("heading", name="星夜祈願卡池", level=1)).to_be_visible()
     expect(page.get_by_role("button", name="十連召喚")).to_be_disabled()
     expect(page.get_by_role("button", name="單次召喚")).to_be_disabled()
+    for name, image in (("單次召喚", "button-secondary.png"), ("十連召喚", "button-primary.png")):
+        button = page.get_by_role("button", name=name)
+        assert image in button.evaluate("(el) => getComputedStyle(el).backgroundImage")
     page.get_by_role("button", name="可獲得內容").click()
     expect(page.get_by_role("dialog").get_by_text("星夜魔法書")).to_be_visible()
     page.get_by_role("button", name="關閉").click()
@@ -89,8 +92,10 @@ def verify_interactions(page, nav, mobile):
         else [(name, name) for name in ("卡池列表", "收藏圖鑑", "創作工坊", "抽卡歷史", "數據分析", "系統設定")]
     )
     for label, heading in destinations:
-        nav.get_by_role("link", name=label, exact=True).click()
+        link = nav.get_by_role("link", name=label, exact=True)
+        link.click()
         expect(page.get_by_role("heading", name=heading, level=1)).to_be_focused()
+        expect(link).to_have_attribute("aria-current", "page")
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
 
     if not mobile:
@@ -110,8 +115,11 @@ def verify_interactions(page, nav, mobile):
         expect(page.get_by_role("heading", name="抽卡歷史", level=1)).to_be_visible()
         page.go_back()
         expect(page.get_by_role("heading", name="個人中心", level=1)).to_be_visible()
-    nav.get_by_role("link", name="召喚" if mobile else "召喚首頁", exact=True).click()
-    expect(page.locator(".hero")).to_be_visible()
+    home = nav.get_by_role("link", name="召喚" if mobile else "召喚首頁", exact=True)
+    home.click()
+    page.wait_for_url("**/#summon")
+    expect(page.locator(".hero h1")).to_be_focused()
+    expect(home).to_have_attribute("aria-current", "page")
 
 
 def run():

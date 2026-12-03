@@ -32,3 +32,9 @@
 - Motion：正式抽卡 3–5 秒不含手動翻牌；動畫可跳過；尊重 prefers-reduced-motion，無強制閃光；本版不需要真實抽卡引擎。
 ## 驗收偏差
 首頁兩張為母版。結果稿有導覽/角色/券消耗/結果統計不一致，需按母版及真實資料修正。收藏改版奶油白符合方向，但手機橫向卡面改回 2:3，補持有數量、N 篩選與卡池篩選；工坊淺色稿保留結構，手機改單欄可讀表單，補缺失欄位於對應版本。個人中心深色、手機首頁圖示、電腦多一個個人中心側欄項目、雲同步字樣皆不採用。設計系統圖深色與額外導覽項目不採用，只當元件內容參考。各參考稿的卡片名稱、數字、日期都是示例；不當正式資料。
+
+## STEP 3.3.3 共用介面
+
+- 導覽由 [shell.js](../src/ui/shell.js) 的 `renderShell(page)` 更新桌面側欄、頁首與手機底導。新頁面使用既有的 `main` 和路由流程，導覽選取項與底部安全區由 [shell.css](../src/ui/shell.css) 管理。
+- [shared.css](../src/ui/shared.css) 提供設計 tokens、`.panel`、`.panel-heading` 與頁面外層的 `.page-panel`。使用語意化區塊、標題與可讀標籤組裝頁面。
+- 按鈕使用 `.button` 搭配 `.button-primary` 或 `.button-secondary`。需要 V1.1 裝飾時加上 `.button-ornate`。圖示按鈕使用 `.icon-button` 並提供可讀名稱，原生停用按鈕使用 `disabled`。
