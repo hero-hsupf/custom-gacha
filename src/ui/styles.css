@@ -92,10 +92,8 @@
 .small-tag { color: #68452d; background: #fff0cf; padding: 2px 8px; border-radius: 9px; font-size: .8rem; }
 .empty-state { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 30px 12px; color: var(--muted); }
 .empty-state .icon { font-size: 1.8rem; color: var(--gold-dark); }
-.profile-links, .workshop-preview ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.profile-links a, .workshop-preview li { border: 1px solid var(--gold); border-radius: 8px; padding: 8px 10px; background: var(--cream); }
-.workshop-preview label { display: grid; gap: 4px; margin-top: 12px; max-width: 340px; }
-.workshop-preview input { width: 100%; min-height: 44px; color: var(--text); background: var(--surface); border: 1px solid #987a5a; border-radius: 8px; padding: 8px; }
+.profile-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.profile-links a { border: 1px solid var(--gold); border-radius: 8px; padding: 8px 10px; background: var(--cream); }
 .pool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 12px; margin: 12px 0; }
 .pool-list li { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 12px; align-items: start; }
 .pool-list img { border-radius: 4px; }
