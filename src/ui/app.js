@@ -1,5 +1,5 @@
 import { desktopNavigation, mobileNavigation, pools, rarities, readRoute, secondaryPages, wrapPool } from './data.js';
-import { asset, icon, navLinks, rates, sampleCardList } from './components.js';
+import { asset, icon, navIcon, navLinks, rates, sampleCardList } from './components.js';
 
 const main = document.querySelector('main');
 const sidebar = document.querySelector('#sidebar');
@@ -10,21 +10,19 @@ let activePool = 0;
 let dialogTrigger;
 
 const cover = asset('cards/card-back.png');
-const mascot = asset('mascot/otter.png');
-const logo = asset('brand/logo-emblem.png');
-const simpleLogo = asset('brand/logo-simple.png');
+const mascot = asset('mascot/otter-summoner.png');
+const logo = asset('brand/logo-primary.png');
 
 function renderShell(page) {
   sidebar.innerHTML = `
     <a class="sidebar-logo" href="#summon" aria-label="Custom Gacha · 召喚首頁"><img src="${logo}" alt=""></a>
-    <nav aria-label="桌面導覽">${navLinks(desktopNavigation, page)}</nav>
-    <div class="sidebar-sky" aria-hidden="true"></div>`;
+    <nav aria-label="桌面導覽">${navLinks(desktopNavigation, page)}</nav>`;
   topbar.innerHTML = `
     <a class="mobile-logo" href="#summon" aria-label="Custom Gacha · 召喚首頁"><img src="${logo}" alt=""></a>
-    <div class="welcome"><img src="${simpleLogo}" alt=""><span>歡迎回來，創作者！</span>${icon('spark')}</div>
+    <div class="welcome"><span>歡迎回來，創作者！</span>${icon('spark')}</div>
     <div class="top-actions">
       <button type="button" class="icon-button" data-dialog="notifications" aria-label="通知" aria-haspopup="dialog">${icon('bell')}</button>
-      <a class="icon-button" href="#profile" aria-label="個人中心"${page === 'profile' ? ' aria-current="page"' : ''}>${icon('person')}</a>
+      <a class="icon-button" href="#profile" aria-label="個人中心"${page === 'profile' ? ' aria-current="page"' : ''}>${navIcon('profile', 'person')}</a>
     </div>`;
   bottomNav.innerHTML = navLinks(mobileNavigation, page === 'pools' ? 'summon' :
     ['history', 'analytics', 'settings', 'showcase', 'backup'].includes(page) ? 'profile' : page);
@@ -35,9 +33,9 @@ function homeView() {
   return `
     <section class="hero framed" data-theme="${pool.theme}" aria-labelledby="pool-name">
       <header class="hero-heading">
-        <div class="pool-ribbon"><span aria-hidden="true">✦</span> 示範卡池 <span aria-hidden="true">✦</span></div>
+        <div class="pool-ribbon">示範卡池</div>
         <h1 id="pool-name" tabindex="-1">${pool.name}</h1>
-        <div class="heading-ornament" aria-hidden="true">✦</div>
+        <div class="heading-ornament" aria-hidden="true"></div>
         <p>${pool.subtitle}</p>
       </header>
       <div class="hero-scene">
@@ -50,8 +48,8 @@ function homeView() {
         </div>
         <p class="mascot-note">歡迎來到「${pool.name}」！<br>一起召喚充滿魔法的卡牌吧！</p>
         <div class="pool-steppers">
-          <button class="icon-button stepper" type="button" data-step="-1" aria-label="上一個卡池">${icon('left')}</button>
-          <button class="icon-button stepper" type="button" data-step="1" aria-label="下一個卡池">${icon('right')}</button>
+          <button class="icon-button stepper" type="button" data-step="-1" aria-label="上一個卡池"><img src="${asset('ui/button-arrow-left.png')}" alt=""></button>
+          <button class="icon-button stepper" type="button" data-step="1" aria-label="下一個卡池"><img src="${asset('ui/button-arrow-right.png')}" alt=""></button>
         </div>
       </div>
       <div class="hero-board">
@@ -66,8 +64,8 @@ function homeView() {
           </section>
           <div class="draw-actions">
             <div class="draw-buttons">
-              <button type="button" class="button button-secondary" disabled aria-describedby="draw-note">${icon('spark')}單次召喚</button>
-              <button type="button" class="button button-primary" disabled aria-describedby="draw-note">${icon('spark')}十連召喚</button>
+              <button type="button" class="button button-secondary" disabled aria-describedby="draw-note">單次召喚</button>
+              <button type="button" class="button button-primary" disabled aria-describedby="draw-note">十連召喚</button>
             </div>
             <p id="draw-note">召喚尚未開放 · V0.3</p>
           </div>

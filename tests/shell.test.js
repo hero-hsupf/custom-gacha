@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import test from 'node:test';
-import { asset } from '../src/ui/components.js';
+import { asset, navLinks } from '../src/ui/components.js';
 import { desktopNavigation, mobileNavigation, pools, rarities, readRoute, sampleCards, wrapPool } from '../src/ui/data.js';
 
 test('navigation keeps the order from the design system and resolves each destination', () => {
@@ -29,9 +29,18 @@ test('each demo pool has complete nonnegative rates summing to 100', () => {
 
 test('runtime asset paths point to the existing artwork', async () => {
   const paths = [
-    'brand/logo-emblem.png', 'brand/logo-simple.png', 'cards/card-back.png', 'effects/summon-circle.png',
+    'brand/logo-primary.png', 'mascot/otter-summoner.png', 'cards/card-back.png', 'effects/summon-circle.png',
     ...rarities.map(rarity => 'rarity/' + rarity.toLowerCase() + '.png'),
-    ...sampleCards.flatMap(card => card.art ? [card.art] : []),
+    ...sampleCards.map(card => card.art),
   ];
   await Promise.all(paths.map(path => access(new URL(asset(path)))));
+});
+
+test('navigation artwork tracks routes on both layouts', () => {
+  const desktop = navLinks(desktopNavigation, 'analytics');
+  const mobile = navLinks(mobileNavigation, 'profile');
+  assert.match(desktop, /href="#analytics"[^>]*aria-current="page"[^>]*>\s*<img[^>]*nav-stats\.png/);
+  assert.match(mobile, /href="#profile"[^>]*aria-current="page"[^>]*>\s*<img[^>]*nav-profile\.png/);
+  assert.match(desktop, /href="#summon"[^>]*>\s*<img[^>]*nav-summon\.png/);
+  assert.match(mobile, /href="#summon"[^>]*>\s*<img[^>]*nav-summon\.png/);
 });

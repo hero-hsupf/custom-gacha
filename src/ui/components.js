@@ -11,12 +11,20 @@ const paths = {
   orb: '<circle cx="12" cy="9" r="7"/><path d="m8 15-2 5h12l-2-5M12 5v8m-3-4h6"/>',
   person: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2z"/>',
   bell: '<path d="M4 17h16l-2-3v-4a6 6 0 0 0-12 0v4zM9 20a3 3 0 0 0 6 0"/>',
-  moon: '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/><path d="M17 3v6m-3-3h6"/>',
   percent: '<path d="M5 19 19 5"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/>',
   play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h1m-1 6h1m-1 6h1"/>',
-  left: '<path d="m15 5-7 7 7 7"/>',
-  right: '<path d="m9 5 7 7-7 7"/>',
+};
+
+const navigationArtwork = {
+  summon: 'nav-summon',
+  pools: 'nav-pools',
+  collection: 'nav-collection',
+  workshop: 'nav-workshop',
+  history: 'nav-history',
+  analytics: 'nav-stats',
+  settings: 'nav-settings',
+  profile: 'nav-profile',
 };
 
 export function icon(name) {
@@ -27,10 +35,15 @@ export function asset(path) {
   return new URL(`../../assets/${path}`, import.meta.url).href;
 }
 
+export function navIcon(id, fallback) {
+  const artwork = navigationArtwork[id];
+  return artwork ? `<img class="nav-icon" src="${asset(`nav/${artwork}.png`)}" alt="">` : icon(fallback);
+}
+
 export function navLinks(items, current) {
   return items.map(([id, label, symbol]) => `
     <a href="#${id}" class="nav-link"${id === current ? ' aria-current="page"' : ''}>
-      ${icon(symbol)}<span>${label}</span>
+      ${navIcon(id, symbol)}<span>${label}</span>
     </a>`).join('');
 }
 
@@ -44,9 +57,9 @@ export function rates(pool) {
 }
 
 export function sampleCardList() {
-  return `<ul class="sample-cards">${sampleCards.map(({ name, rarity, icon: symbol, art }) => `
+  return `<ul class="sample-cards">${sampleCards.map(({ name, rarity, art }) => `
   <li class="sample-card" data-rarity="${rarity}">
-    <div class="card-face">${art ? `<img src="${asset(art)}" alt="">` : icon(symbol)}${badge(rarity)}</div>
+    <div class="card-face"><img class="card-art" src="${asset(art)}" alt="">${badge(rarity)}</div>
     <span>${name}</span>
   </li>`).join('')}</ul>`;
 }

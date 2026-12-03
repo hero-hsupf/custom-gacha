@@ -45,11 +45,11 @@ export const pools = [
 ];
 
 export const sampleCards = [
-  { name: '水獺召喚師', rarity: 'UR', icon: 'person', art: 'mascot/otter.png' },
-  { name: '星夜魔法書', rarity: 'SSR', icon: 'book' },
-  { name: '月光雲海', rarity: 'SR', icon: 'moon' },
-  { name: '祈願水晶球', rarity: 'R', icon: 'orb' },
-  { name: '微光星石', rarity: 'N', icon: 'spark' },
+  { name: '水獺召喚師', rarity: 'UR', art: 'cards/card-ur-otter.png' },
+  { name: '星夜魔法書', rarity: 'SSR', art: 'cards/card-ssr-spellbook.png' },
+  { name: '月光雲海', rarity: 'SR', art: 'cards/card-sr-castle.png' },
+  { name: '祈願水晶球', rarity: 'R', art: 'cards/card-r-potion.png' },
+  { name: '微光星石', rarity: 'N', art: 'cards/card-n-crystal.png' },
 ];
 
 export const secondaryPages = {

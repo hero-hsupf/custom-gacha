@@ -46,6 +46,8 @@ def verify_interactions(page, nav, mobile):
     page.keyboard.press("Enter")
     expect(next_pool).to_be_focused()
     expect(page.get_by_role("heading", name="月光密語卡池", level=1)).to_be_visible()
+    assert "summon-mobile.png" not in page.locator(".hero").evaluate("(el) => getComputedStyle(el).backgroundImage")
+    assert "summon-desktop.png" not in page.locator(".hero").evaluate("(el) => getComputedStyle(el).backgroundImage")
     rates_button = page.get_by_role("button", name="機率詳情")
     rates_button.focus()
     page.keyboard.press("Enter")
@@ -124,6 +126,9 @@ def run():
             page.on("requestfailed", lambda request: errors.append(f"{request.failure} {request.url}"))
             page.goto(args.url, wait_until="networkidle")
             expect(page.get_by_role("heading", name="星夜祈願卡池", level=1)).to_be_visible()
+            expected_background = "summon-mobile.png" if mobile else "summon-desktop.png"
+            assert expected_background in page.locator(".hero").evaluate("(el) => getComputedStyle(el).backgroundImage")
+            assert len(page.locator(".collection-preview .card-art").all()) == 5
             nav = verify_layout(page, width, height, mobile)
             if width in (1448, 390):
                 if args.screenshots:
