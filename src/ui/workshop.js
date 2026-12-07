@@ -8,7 +8,6 @@ export function workshopView() {
   return `
     <section class="workshop-banner framed" aria-labelledby="workshop-title">
       <img class="workshop-banner-mascot" src="${asset('mascot/otter-summoner.png')}" alt="">
-      <img class="workshop-banner-spell" src="${asset('effects/summon-circle.png')}" alt="">
       <div class="workshop-banner-heading">
         <h1 id="workshop-title" tabindex="-1">創作工坊</h1>
         <p>編輯你的魔法卡片</p>
@@ -56,8 +55,10 @@ export function workshopView() {
         </header>
         <div class="workshop-card">
           <div class="workshop-card-art"><img src="${asset(initialCard.art)}" alt="預覽卡面"></div>
-          ${rarityBadge(initialCard.rarity)}
-          <h3 class="workshop-card-name">${initialCard.name}</h3>
+          <div class="workshop-card-caption">
+            ${rarityBadge(initialCard.rarity)}
+            <h3 class="workshop-card-name">${initialCard.name}</h3>
+          </div>
         </div>
       </section>
     </div>`;
@@ -68,9 +69,10 @@ export function bindWorkshop(container) {
   const { name, sample, rarity } = form.elements;
   const fileInput = container.querySelector('#workshop-file');
   const counter = container.querySelector('.workshop-name-count');
-  const title = container.querySelector('.workshop-card-name');
-  const badge = container.querySelector('.workshop-card .rarity-badge');
-  const previewImage = container.querySelector('.workshop-card-art img');
+  const card = container.querySelector('.workshop-card');
+  const title = card.querySelector('.workshop-card-name');
+  const badge = card.querySelector('.rarity-badge');
+  const previewImage = card.querySelector('.workshop-card-art img');
   const status = container.querySelector('#workshop-image-status');
   let currentUrl;
   let imageRequest = 0;
@@ -97,6 +99,7 @@ export function bindWorkshop(container) {
   sample.addEventListener('change', () => {
     imageRequest += 1;
     releaseImage();
+    card.classList.remove('workshop-card--local');
     previewImage.src = asset(sample.value);
     fileInput.value = '';
     reportImage('');
@@ -124,6 +127,7 @@ export function bindWorkshop(container) {
     }
     releaseImage();
     currentUrl = url;
+    card.classList.add('workshop-card--local');
     previewImage.src = url;
     sample.value = '';
     reportImage('本機圖片已載入預覽。');

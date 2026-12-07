@@ -249,11 +249,35 @@ def verify_collection_controls(page, grid, mobile, screenshots, width, height):
         expect(mystery).to_be_focused()
 
 
+def verify_local_workshop_card(preview, landscape, rarity):
+    art = preview.locator(".workshop-card-art")
+    image = preview.get_by_role("img", name="預覽卡面")
+    expect(image).to_have_attribute("src", re.compile(r"^blob:"))
+    image.evaluate("img => img.decode()")
+    assert image.evaluate("img => img.naturalWidth > img.naturalHeight") == landscape
+    assert image.evaluate("img => getComputedStyle(img).objectFit") == "cover"
+    assert art.evaluate("el => getComputedStyle(el).overflow") == "hidden"
+    assert "panel-frame-gold.png" in art.evaluate("el => getComputedStyle(el, '::after').borderImageSource")
+    art_box = art.bounding_box()
+    assert abs(art_box["height"] - art_box["width"] * 1.5) < 1
+    for layer in (image, preview.get_by_role("heading", name="星夜城堡"), preview.get_by_role("img", name=rarity, exact=True)):
+        expect(layer).to_be_visible()
+        box = layer.bounding_box()
+        assert art_box["x"] < box["x"] and box["x"] + box["width"] < art_box["x"] + art_box["width"]
+        assert art_box["y"] < box["y"] and box["y"] + box["height"] < art_box["y"] + art_box["height"]
+
+
 def verify_workshop(page, nav, width, height, mobile, screenshots):
     workshop = nav.get_by_role("link", name="工坊" if mobile else "創作工坊", exact=True)
     workshop.click()
     expect(page.get_by_role("heading", name="創作工坊", level=1)).to_be_focused()
     expect(workshop).to_have_attribute("aria-current", "page")
+    banner = page.get_by_role("region", name="創作工坊", exact=True)
+    background = "summon-mobile.png" if width < 480 else "summon-desktop.png"
+    assert background in banner.evaluate("el => getComputedStyle(el).backgroundImage")
+    assert "cover" in banner.evaluate("el => getComputedStyle(el).backgroundSize")
+    expect(banner.locator("img")).to_have_count(1)
+    expect(banner.locator("img")).to_have_attribute("src", re.compile(r"/otter-summoner\.png$"))
     expect(page.get_by_text("原型 · 尚未儲存")).to_be_visible()
     save = page.get_by_role("button", name="儲存卡片")
     expect(save).to_be_disabled()
@@ -276,7 +300,7 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
         expect(preview.get_by_role("heading", name="<測試卡>", exact=True)).to_be_visible()
         name.fill(" ")
         expect(preview.get_by_role("heading", name="未命名卡片")).to_be_visible()
-        name.fill("星光魔法書")
+        name.fill("星夜城堡")
         ssr = editor.get_by_role("radio", name="SSR")
         ssr.focus()
         page.keyboard.press("Space")
@@ -285,19 +309,37 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
 
         image = preview.get_by_role("img", name="預覽卡面")
         file = editor.get_by_label("選擇本機圖片")
-        fixture = Path(__file__).resolve().parents[1] / "assets/cards/card-r-potion.png"
-        file.set_input_files(fixture)
-        expect(image).to_have_attribute("src", re.compile(r"^blob:"))
+        backgrounds = Path(__file__).resolve().parents[1] / "assets/backgrounds"
+        orientations = ("desktop", "mobile") if mobile else ("mobile", "desktop")
+        first_image, final_image = (backgrounds / f"summon-{size}.png" for size in orientations)
+        file.set_input_files(first_image)
+        verify_local_workshop_card(preview, mobile, "SSR")
         expect(editor.get_by_role("status")).to_have_text("本機圖片已載入預覽。")
-        assert image.evaluate("(img) => img.naturalWidth > 0")
+
+        first_url = image.get_attribute("src")
+        file.set_input_files(final_image)
+        expect(image).not_to_have_attribute("src", first_url)
+        verify_local_workshop_card(preview, not mobile, "SSR")
         valid_url = image.get_attribute("src")
+        ur = editor.get_by_role("radio", name="UR", exact=True)
+        ur.focus()
+        page.keyboard.press("Space")
+        expect(ur).to_be_checked()
+        expect(image).to_have_attribute("src", valid_url)
+        verify_local_workshop_card(preview, not mobile, "UR")
+
         file.set_input_files({"name": "invalid.png", "mimeType": "image/png", "buffer": b"invalid"})
         expect(editor.get_by_role("status")).to_have_text("這個檔案無法顯示，請選擇可讀取的圖片。")
         expect(image).to_have_attribute("src", valid_url)
+        verify_local_workshop_card(preview, not mobile, "UR")
         editor.get_by_label("示範圖片").select_option("cards/card-ssr-spellbook.png")
         expect(image).to_have_attribute("src", re.compile(r"/cards/card-ssr-spellbook\.png$"))
+        assert image.evaluate("img => getComputedStyle(img).objectFit") == "contain"
         image.evaluate("(img) => img.decode()")
         expect(editor.get_by_role("status")).to_be_hidden()
+        file.set_input_files(final_image)
+        verify_local_workshop_card(preview, not mobile, "UR")
+        expect(editor.get_by_role("status")).to_have_text("本機圖片已載入預覽。")
 
     if screenshots and width in (1448, 390):
         page.evaluate("window.scrollTo(0, 0)")

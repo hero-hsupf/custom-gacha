@@ -8,16 +8,20 @@
   text-align: center;
   color: var(--cream);
   background:
-    radial-gradient(ellipse at center, #251e54df, #211d3878 50%, transparent 80%),
-    url("../../assets/backgrounds/summon-desktop.png") center 58% / cover no-repeat,
+    radial-gradient(ellipse at center, #251e54df, #211d3878 42%, transparent 74%),
+    url("../../assets/backgrounds/summon-desktop.png") center 23% / cover no-repeat,
     var(--nav);
 }
 .workshop-banner-heading { position: relative; text-shadow: 0 2px 4px #211a39; }
 .workshop-banner h1 { font-size: clamp(2rem, 3.5vw, 3.2rem); color: #ffe9ac; }
 .workshop-banner p { margin-top: 6px; }
-.workshop-banner img { position: absolute; object-fit: contain; pointer-events: none; }
-.workshop-banner-mascot { inset: auto auto -46px 6%; width: clamp(104px, 15vw, 208px); }
-.workshop-banner-spell { inset: auto 6% -32px auto; width: clamp(90px, 18vw, 245px); }
+.workshop-banner-mascot {
+  position: absolute;
+  inset: auto auto -46px 6%;
+  width: clamp(104px, 15vw, 208px);
+  object-fit: contain;
+  pointer-events: none;
+}
 
 .workshop-layout {
   display: grid;
@@ -115,9 +119,15 @@
   background: radial-gradient(ellipse, #504377, #262044 85%);
 }
 .workshop-card-art img { width: 100%; height: 100%; border-radius: 9px; object-fit: contain; }
-.workshop-card > .rarity-badge { width: 62px; height: 58px; object-fit: contain; margin-top: -10px; }
-.workshop-card-name {
+.workshop-card-caption {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
   width: min(100%, 260px);
+}
+.workshop-card-caption .rarity-badge { width: 62px; height: 58px; object-fit: contain; margin-top: -10px; }
+.workshop-card-name {
+  width: 100%;
   padding: 7px 12px;
   border: 1px solid #dfc797;
   border-radius: 18px;
@@ -125,14 +135,52 @@
   overflow-wrap: anywhere;
 }
 
+.workshop-card--local { grid-template-columns: minmax(0, 206px); justify-content: center; }
+.workshop-card--local > * { grid-area: 1 / 1; }
+.workshop-card--local .workshop-card-art {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  padding: 16px 10px;
+  border: 0;
+}
+.workshop-card--local .workshop-card-art img { object-fit: cover; }
+.workshop-card--local .workshop-card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 44px solid transparent;
+  border-inline-width: 30px;
+  border-image: url("../../assets/ui/panel-frame-gold.png") 52 36 stretch;
+  pointer-events: none;
+}
+.workshop-card--local .workshop-card-caption {
+  z-index: 1;
+  align-self: end;
+  gap: 0;
+  width: calc(100% - 46px);
+  margin-bottom: 30px;
+}
+.workshop-card--local .workshop-card-caption .rarity-badge { margin-top: 0; }
+.workshop-card--local .workshop-card-name { padding: 4px 8px; }
+
 @media (max-width: 767px) {
   .workshop-banner { min-height: 136px; padding: 14px 12px; }
   .workshop-banner h1 { font-size: 1.6rem; }
   .workshop-banner p { font-size: .875rem; }
   .workshop-banner-mascot { inset: auto auto -26px 1%; width: clamp(76px, 23vw, 120px); }
-  .workshop-banner-spell { inset: auto 1% -14px auto; width: clamp(72px, 20vw, 110px); }
   .workshop-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
   .workshop-panel-heading { padding: 9px 10px; }
   .workshop-form { padding: 12px 10px; }
   .workshop-rarity-options .rarity-badge { width: 43px; height: 45px; }
+}
+
+@media (max-width: 479px) {
+  .workshop-banner {
+    background-image:
+      radial-gradient(ellipse at center, #251e54df, #211d3878 42%, transparent 74%),
+      url("../../assets/backgrounds/summon-mobile.png");
+    background-position: center, center 28%;
+  }
 }
