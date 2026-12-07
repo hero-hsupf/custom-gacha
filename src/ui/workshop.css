@@ -96,6 +96,7 @@
   cursor: pointer;
 }
 .workshop-image-status, .workshop-save p { color: var(--muted); font-size: .875rem; }
+.workshop-image-status { min-block-size: 1lh; }
 .workshop-save { display: grid; gap: 8px; margin-top: 6px; }
 .workshop-save .button:disabled {
   justify-self: start;
@@ -106,47 +107,28 @@
 }
 .workshop-card {
   display: grid;
+  grid-template-columns: minmax(0, 206px);
+  justify-content: center;
   justify-items: center;
-  gap: 4px;
   padding: 16px 12px 20px;
   text-align: center;
 }
+.workshop-card > * { grid-area: 1 / 1; }
 .workshop-card-art {
-  width: min(100%, 206px);
-  aspect-ratio: 2/3;
-  border: 3px double var(--gold);
-  border-radius: 12px;
-  background: radial-gradient(ellipse, #504377, #262044 85%);
-}
-.workshop-card-art img { width: 100%; height: 100%; border-radius: 9px; object-fit: contain; }
-.workshop-card-caption {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: min(100%, 260px);
-}
-.workshop-card-caption .rarity-badge { width: 62px; height: 58px; object-fit: contain; margin-top: -10px; }
-.workshop-card-name {
-  width: 100%;
-  padding: 7px 12px;
-  border: 1px solid #dfc797;
-  border-radius: 18px;
-  background: #fff7e8;
-  overflow-wrap: anywhere;
-}
-
-.workshop-card--local { grid-template-columns: minmax(0, 206px); justify-content: center; }
-.workshop-card--local > * { grid-area: 1 / 1; }
-.workshop-card--local .workshop-card-art {
   position: relative;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  overflow: hidden;
-  padding: 16px 10px;
-  border: 0;
+  width: 100%;
+  aspect-ratio: 2/3;
 }
-.workshop-card--local .workshop-card-art img { object-fit: cover; }
-.workshop-card--local .workshop-card-art::after {
+.workshop-card-illustration {
+  position: absolute;
+  inset: 5.2% 5%;
+  overflow: hidden;
+  border-radius: 11px;
+}
+.workshop-card-illustration img { width: 100%; height: 100%; object-fit: cover; }
+/* The legacy sample faces have a baked-in frame. Show only the clean center. */
+.workshop-card-illustration img[data-source="sample"] { transform: scale(1.5); transform-origin: center 48%; }
+.workshop-card-art::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -155,15 +137,23 @@
   border-image: url("../../assets/ui/panel-frame-gold.png") 52 36 stretch;
   pointer-events: none;
 }
-.workshop-card--local .workshop-card-caption {
+.workshop-card-caption {
+  display: grid;
+  justify-items: center;
   z-index: 1;
   align-self: end;
-  gap: 0;
   width: calc(100% - 46px);
   margin-bottom: 30px;
 }
-.workshop-card--local .workshop-card-caption .rarity-badge { margin-top: 0; }
-.workshop-card--local .workshop-card-name { padding: 4px 8px; }
+.workshop-card-caption .rarity-badge { width: 62px; height: 58px; object-fit: contain; }
+.workshop-card-name {
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid #dfc797;
+  border-radius: 18px;
+  background: #fff7e8;
+  overflow-wrap: anywhere;
+}
 
 @media (max-width: 767px) {
   .workshop-banner { min-height: 136px; padding: 14px 12px; }

@@ -42,7 +42,7 @@ export function workshopView() {
           </select>
           <label for="workshop-file">選擇本機圖片</label>
           <input id="workshop-file" type="file" accept="image/*" aria-describedby="workshop-image-status">
-          <p id="workshop-image-status" class="workshop-image-status" role="status" hidden></p>
+          <p id="workshop-image-status" class="workshop-image-status" role="status"></p>
           <div class="workshop-save">
             <button class="button button-primary" type="button" disabled aria-describedby="workshop-save-note">儲存卡片</button>
             <p id="workshop-save-note">此原型僅供預覽，離開頁面或重新整理後，編輯內容會清除。</p>
@@ -54,7 +54,11 @@ export function workshopView() {
           <h2 id="workshop-preview-title">${icon('spark')} 即時卡片預覽</h2>
         </header>
         <div class="workshop-card">
-          <div class="workshop-card-art"><img src="${asset(initialCard.art)}" alt="預覽卡面"></div>
+          <div class="workshop-card-art">
+            <div class="workshop-card-illustration">
+              <img src="${asset(initialCard.art)}" data-source="sample" alt="預覽卡面">
+            </div>
+          </div>
           <div class="workshop-card-caption">
             ${rarityBadge(initialCard.rarity)}
             <h3 class="workshop-card-name">${initialCard.name}</h3>
@@ -82,11 +86,6 @@ export function bindWorkshop(container) {
     currentUrl = undefined;
   }
 
-  function reportImage(message) {
-    status.hidden = !message;
-    status.textContent = message;
-  }
-
   form.addEventListener('submit', event => event.preventDefault());
   name.addEventListener('input', () => {
     title.textContent = name.value.trim() || '未命名卡片';
@@ -99,10 +98,10 @@ export function bindWorkshop(container) {
   sample.addEventListener('change', () => {
     imageRequest += 1;
     releaseImage();
-    card.classList.remove('workshop-card--local');
+    previewImage.dataset.source = 'sample';
     previewImage.src = asset(sample.value);
     fileInput.value = '';
-    reportImage('');
+    status.textContent = '';
   });
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files[0];
@@ -117,7 +116,7 @@ export function bindWorkshop(container) {
       URL.revokeObjectURL(url);
       if (request === imageRequest) {
         fileInput.value = '';
-        reportImage('這個檔案無法顯示，請選擇可讀取的圖片。');
+        status.textContent = '這個檔案無法顯示，請選擇可讀取的圖片。';
       }
       return;
     }
@@ -127,10 +126,10 @@ export function bindWorkshop(container) {
     }
     releaseImage();
     currentUrl = url;
-    card.classList.add('workshop-card--local');
+    previewImage.dataset.source = 'local';
     previewImage.src = url;
     sample.value = '';
-    reportImage('本機圖片已載入預覽。');
+    status.textContent = '本機圖片已載入預覽。';
   });
 
   return () => {

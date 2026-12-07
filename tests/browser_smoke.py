@@ -249,22 +249,28 @@ def verify_collection_controls(page, grid, mobile, screenshots, width, height):
         expect(mystery).to_be_focused()
 
 
-def verify_local_workshop_card(preview, landscape, rarity):
+def verify_workshop_card(preview, rarity):
     art = preview.locator(".workshop-card-art")
+    illustration = art.locator(".workshop-card-illustration")
     image = preview.get_by_role("img", name="預覽卡面")
-    expect(image).to_have_attribute("src", re.compile(r"^blob:"))
     image.evaluate("img => img.decode()")
-    assert image.evaluate("img => img.naturalWidth > img.naturalHeight") == landscape
     assert image.evaluate("img => getComputedStyle(img).objectFit") == "cover"
-    assert art.evaluate("el => getComputedStyle(el).overflow") == "hidden"
+    assert illustration.evaluate("el => getComputedStyle(el).overflow") == "hidden"
+    assert art.evaluate("el => getComputedStyle(el).backgroundImage") == "none"
+    assert art.evaluate("el => getComputedStyle(el).backgroundColor") == "rgba(0, 0, 0, 0)"
+    assert art.evaluate("el => getComputedStyle(el).borderTopWidth") == "0px"
     assert "panel-frame-gold.png" in art.evaluate("el => getComputedStyle(el, '::after').borderImageSource")
     art_box = art.bounding_box()
     assert abs(art_box["height"] - art_box["width"] * 1.5) < 1
-    for layer in (image, preview.get_by_role("heading", name="星夜城堡"), preview.get_by_role("img", name=rarity, exact=True)):
+    for layer in (illustration, preview.get_by_role("heading", name="星夜城堡"), preview.get_by_role("img", name=rarity, exact=True)):
         expect(layer).to_be_visible()
         box = layer.bounding_box()
         assert art_box["x"] < box["x"] and box["x"] + box["width"] < art_box["x"] + art_box["width"]
         assert art_box["y"] < box["y"] and box["y"] + box["height"] < art_box["y"] + art_box["height"]
+    return art.evaluate("""el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x + window.scrollX, y + window.scrollY, width, height];
+    }""")
 
 
 def verify_workshop(page, nav, width, height, mobile, screenshots):
@@ -308,37 +314,56 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
         expect(preview.get_by_role("img", name="SSR", exact=True)).to_be_visible()
 
         image = preview.get_by_role("img", name="預覽卡面")
+        sample = editor.get_by_label("示範圖片")
+        frame = verify_workshop_card(preview, "SSR")
+        for choice in sample.locator("option:enabled").all():
+            path = choice.get_attribute("value")
+            sample.select_option(path)
+            expect(image).to_have_attribute("src", re.compile(re.escape(path) + "$"))
+            expect(image).to_have_attribute("data-source", "sample")
+            assert image.evaluate("img => getComputedStyle(img).transform") != "none"
+            assert verify_workshop_card(preview, "SSR") == frame
+
         file = editor.get_by_label("選擇本機圖片")
         backgrounds = Path(__file__).resolve().parents[1] / "assets/backgrounds"
         orientations = ("desktop", "mobile") if mobile else ("mobile", "desktop")
         first_image, final_image = (backgrounds / f"summon-{size}.png" for size in orientations)
         file.set_input_files(first_image)
-        verify_local_workshop_card(preview, mobile, "SSR")
+        expect(image).to_have_attribute("src", re.compile(r"^blob:"))
+        expect(image).to_have_attribute("data-source", "local")
+        assert verify_workshop_card(preview, "SSR") == frame
+        assert image.evaluate("img => img.naturalWidth > img.naturalHeight") == mobile
+        assert image.evaluate("img => getComputedStyle(img).transform") == "none"
         expect(editor.get_by_role("status")).to_have_text("本機圖片已載入預覽。")
 
         first_url = image.get_attribute("src")
         file.set_input_files(final_image)
         expect(image).not_to_have_attribute("src", first_url)
-        verify_local_workshop_card(preview, not mobile, "SSR")
+        assert verify_workshop_card(preview, "SSR") == frame
+        assert image.evaluate("img => img.naturalWidth > img.naturalHeight") != mobile
         valid_url = image.get_attribute("src")
         ur = editor.get_by_role("radio", name="UR", exact=True)
         ur.focus()
         page.keyboard.press("Space")
         expect(ur).to_be_checked()
         expect(image).to_have_attribute("src", valid_url)
-        verify_local_workshop_card(preview, not mobile, "UR")
+        assert verify_workshop_card(preview, "UR") == frame
 
         file.set_input_files({"name": "invalid.png", "mimeType": "image/png", "buffer": b"invalid"})
         expect(editor.get_by_role("status")).to_have_text("這個檔案無法顯示，請選擇可讀取的圖片。")
         expect(image).to_have_attribute("src", valid_url)
-        verify_local_workshop_card(preview, not mobile, "UR")
-        editor.get_by_label("示範圖片").select_option("cards/card-ssr-spellbook.png")
-        expect(image).to_have_attribute("src", re.compile(r"/cards/card-ssr-spellbook\.png$"))
-        assert image.evaluate("img => getComputedStyle(img).objectFit") == "contain"
-        image.evaluate("(img) => img.decode()")
-        expect(editor.get_by_role("status")).to_be_hidden()
-        file.set_input_files(final_image)
-        verify_local_workshop_card(preview, not mobile, "UR")
+        verify_workshop_card(preview, "UR")
+        sample.select_option("cards/card-sr-castle.png")
+        expect(image).to_have_attribute("src", re.compile(r"/cards/card-sr-castle\.png$"))
+        expect(editor.get_by_role("status")).to_be_empty()
+        assert verify_workshop_card(preview, "UR") == frame
+        if screenshots and not mobile:
+            page.evaluate("window.scrollTo(0, 0)")
+            page.screenshot(path=screenshots / f"workshop-{width}x{height}-sample.png", scale="device")
+
+        file.set_input_files(backgrounds / "summon-mobile.png")
+        expect(image).to_have_attribute("src", re.compile(r"^blob:"))
+        assert verify_workshop_card(preview, "UR") == frame
         expect(editor.get_by_role("status")).to_have_text("本機圖片已載入預覽。")
 
     if screenshots and width in (1448, 390):
