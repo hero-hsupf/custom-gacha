@@ -249,6 +249,141 @@ def verify_collection_controls(page, grid, mobile, screenshots, width, height):
         expect(mystery).to_be_focused()
 
 
+def verify_workshop_card(preview, rarity):
+    art = preview.locator(".workshop-card-art")
+    illustration = art.locator(".workshop-card-illustration")
+    image = preview.get_by_role("img", name="預覽卡面")
+    image.evaluate("img => img.decode()")
+    assert image.evaluate("img => getComputedStyle(img).objectFit") == "cover"
+    assert illustration.evaluate("el => getComputedStyle(el).overflow") == "hidden"
+    assert art.evaluate("el => getComputedStyle(el).backgroundImage") == "none"
+    assert art.evaluate("el => getComputedStyle(el).backgroundColor") == "rgba(0, 0, 0, 0)"
+    assert art.evaluate("el => getComputedStyle(el).borderTopWidth") == "0px"
+    assert "panel-frame-gold.png" in art.evaluate("el => getComputedStyle(el, '::after').borderImageSource")
+    art_box = art.bounding_box()
+    assert abs(art_box["height"] - art_box["width"] * 1.5) < 1
+    for layer in (illustration, preview.get_by_role("heading", name="星夜城堡"), preview.get_by_role("img", name=rarity, exact=True)):
+        expect(layer).to_be_visible()
+        box = layer.bounding_box()
+        assert art_box["x"] < box["x"] and box["x"] + box["width"] < art_box["x"] + art_box["width"]
+        assert art_box["y"] < box["y"] and box["y"] + box["height"] < art_box["y"] + art_box["height"]
+    return art.evaluate("""el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return [x + window.scrollX, y + window.scrollY, width, height];
+    }""")
+
+
+def verify_workshop(page, nav, width, height, mobile, screenshots):
+    workshop = nav.get_by_role("link", name="工坊" if mobile else "創作工坊", exact=True)
+    workshop.click()
+    expect(page.get_by_role("heading", name="創作工坊", level=1)).to_be_focused()
+    expect(workshop).to_have_attribute("aria-current", "page")
+    banner = page.get_by_role("region", name="創作工坊", exact=True)
+    background = "summon-mobile.png" if width < 480 else "summon-desktop.png"
+    assert background in banner.evaluate("el => getComputedStyle(el).backgroundImage")
+    assert "cover" in banner.evaluate("el => getComputedStyle(el).backgroundSize")
+    expect(banner.locator("img")).to_have_count(1)
+    expect(banner.locator("img")).to_have_attribute("src", re.compile(r"/otter-summoner\.png$"))
+    expect(page.get_by_text("原型 · 尚未儲存")).to_be_visible()
+    save = page.get_by_role("button", name="儲存卡片")
+    expect(save).to_be_disabled()
+    editor = page.get_by_role("region", name="卡片編輯器")
+    preview = page.get_by_role("region", name="即時卡片預覽")
+    form_box, preview_box = editor.bounding_box(), preview.bounding_box()
+    if mobile:
+        assert preview_box["y"] >= form_box["y"] + form_box["height"]
+    else:
+        assert preview_box["x"] >= form_box["x"] + form_box["width"]
+        assert abs(preview_box["y"] - form_box["y"]) < 1
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+
+    name = editor.get_by_role("textbox", name="卡片名稱")
+    for control in (name, editor.get_by_label("示範圖片"), editor.get_by_label("選擇本機圖片"), save):
+        assert control.bounding_box()["height"] >= 44
+    assert all(option.bounding_box()["width"] >= 44 for option in editor.locator(".workshop-rarity-options label").all())
+    if width in (1448, 390):
+        name.fill("<測試卡>")
+        expect(preview.get_by_role("heading", name="<測試卡>", exact=True)).to_be_visible()
+        name.fill(" ")
+        expect(preview.get_by_role("heading", name="未命名卡片")).to_be_visible()
+        name.fill("星夜城堡")
+        ssr = editor.get_by_role("radio", name="SSR")
+        ssr.focus()
+        page.keyboard.press("Space")
+        expect(ssr).to_be_checked()
+        expect(preview.get_by_role("img", name="SSR", exact=True)).to_be_visible()
+
+        image = preview.get_by_role("img", name="預覽卡面")
+        sample = editor.get_by_label("示範圖片")
+        frame = verify_workshop_card(preview, "SSR")
+        for choice in sample.locator("option:enabled").all():
+            path = choice.get_attribute("value")
+            sample.select_option(path)
+            expect(image).to_have_attribute("src", re.compile(re.escape(path) + "$"))
+            expect(image).to_have_attribute("data-source", "sample")
+            assert image.evaluate("img => getComputedStyle(img).transform") != "none"
+            assert verify_workshop_card(preview, "SSR") == frame
+
+        file = editor.get_by_label("選擇本機圖片")
+        backgrounds = Path(__file__).resolve().parents[1] / "assets/backgrounds"
+        orientations = ("desktop", "mobile") if mobile else ("mobile", "desktop")
+        first_image, final_image = (backgrounds / f"summon-{size}.png" for size in orientations)
+        file.set_input_files(first_image)
+        expect(image).to_have_attribute("src", re.compile(r"^blob:"))
+        expect(image).to_have_attribute("data-source", "local")
+        assert verify_workshop_card(preview, "SSR") == frame
+        assert image.evaluate("img => img.naturalWidth > img.naturalHeight") == mobile
+        assert image.evaluate("img => getComputedStyle(img).transform") == "none"
+        expect(editor.get_by_role("status")).to_have_text("本機圖片已載入預覽。")
+
+        first_url = image.get_attribute("src")
+        file.set_input_files(final_image)
+        expect(image).not_to_have_attribute("src", first_url)
+        assert verify_workshop_card(preview, "SSR") == frame
+        assert image.evaluate("img => img.naturalWidth > img.naturalHeight") != mobile
+        valid_url = image.get_attribute("src")
+        ur = editor.get_by_role("radio", name="UR", exact=True)
+        ur.focus()
+        page.keyboard.press("Space")
+        expect(ur).to_be_checked()
+        expect(image).to_have_attribute("src", valid_url)
+        assert verify_workshop_card(preview, "UR") == frame
+
+        file.set_input_files({"name": "invalid.png", "mimeType": "image/png", "buffer": b"invalid"})
+        expect(editor.get_by_role("status")).to_have_text("這個檔案無法顯示，請選擇可讀取的圖片。")
+        expect(image).to_have_attribute("src", valid_url)
+        verify_workshop_card(preview, "UR")
+        sample.select_option("cards/card-sr-castle.png")
+        expect(image).to_have_attribute("src", re.compile(r"/cards/card-sr-castle\.png$"))
+        expect(editor.get_by_role("status")).to_be_empty()
+        assert verify_workshop_card(preview, "UR") == frame
+        if screenshots and not mobile:
+            page.evaluate("window.scrollTo(0, 0)")
+            page.screenshot(path=screenshots / f"workshop-{width}x{height}-sample.png", scale="device")
+
+        file.set_input_files(backgrounds / "summon-mobile.png")
+        expect(image).to_have_attribute("src", re.compile(r"^blob:"))
+        assert verify_workshop_card(preview, "UR") == frame
+        expect(editor.get_by_role("status")).to_have_text("本機圖片已載入預覽。")
+
+    if screenshots and width in (1448, 390):
+        page.evaluate("window.scrollTo(0, 0)")
+        page.screenshot(path=screenshots / f"workshop-{width}x{height}.png", scale="device")
+    if mobile:
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        box = preview.bounding_box()
+        assert box["y"] + box["height"] <= nav.bounding_box()["y"] - 16
+    if screenshots and width in (1448, 390):
+        page.screenshot(path=screenshots / f"workshop-{width}x{height}-full.png", full_page=True, scale="device")
+
+    if width in (1448, 390):
+        nav.get_by_role("link", name="召喚" if mobile else "召喚首頁", exact=True).click()
+        expect(page.locator(".hero h1")).to_be_focused()
+        workshop.click()
+        expect(name).to_have_value("月光雲海")
+        expect(editor.get_by_role("radio", name="SR", exact=True)).to_be_checked()
+
+
 def run():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:3000/")
@@ -290,6 +425,7 @@ def run():
                 page.wait_for_load_state("networkidle")
                 verify_layout(page, width, height, mobile)
             verify_collection(page, nav, width, height, mobile, args.screenshots)
+            verify_workshop(page, nav, width, height, mobile, args.screenshots)
             assert not errors, errors
             print(f"{width}×{height} 通過")
             page.close()

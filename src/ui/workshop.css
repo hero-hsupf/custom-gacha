@@ -1,0 +1,176 @@
+.workshop-banner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 164px;
+  overflow: hidden;
+  padding: 20px 16px;
+  text-align: center;
+  color: var(--cream);
+  background:
+    radial-gradient(ellipse at center, #251e54df, #211d3878 42%, transparent 74%),
+    url("../../assets/backgrounds/summon-desktop.png") center 23% / cover no-repeat,
+    var(--nav);
+}
+.workshop-banner-heading { position: relative; text-shadow: 0 2px 4px #211a39; }
+.workshop-banner h1 { font-size: clamp(2rem, 3.5vw, 3.2rem); color: #ffe9ac; }
+.workshop-banner p { margin-top: 6px; }
+.workshop-banner-mascot {
+  position: absolute;
+  inset: auto auto -46px 6%;
+  width: clamp(104px, 15vw, 208px);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.workshop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 16px;
+}
+.workshop-panel-heading { flex-wrap: wrap; gap: 4px 12px; padding: 12px 16px; }
+.workshop-draft-label {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: #fff1d4;
+  color: #64462e;
+  font-size: .875rem;
+  font-weight: 700;
+}
+.workshop-form { display: grid; gap: 8px; padding: 16px; }
+.workshop-form > label, .workshop-rarity legend { color: #604134; font-weight: 700; }
+.workshop-form > label:not(:first-child) { margin-top: 5px; }
+.workshop-form :is(input:not([type="radio"]), select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid #ba965c;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.workshop-name-field { position: relative; }
+.workshop-form .workshop-name-field input[type="text"] { padding-inline-end: 68px; }
+.workshop-name-count {
+  position: absolute;
+  inset: 50% 12px auto auto;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: .875rem;
+  pointer-events: none;
+}
+.workshop-rarity { min-width: 0; margin: 5px 0 0; padding: 0; border: 0; }
+.workshop-rarity legend { margin-bottom: 5px; padding: 0; }
+.workshop-rarity-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.workshop-rarity-options label {
+  display: grid;
+  place-items: center;
+  min-height: 54px;
+  border: 1px solid #dfc797;
+  border-radius: 10px;
+  background: #fff7e8;
+  cursor: pointer;
+}
+.workshop-rarity-options label:has(input:checked) {
+  border-color: var(--summon);
+  box-shadow: inset 0 0 0 1px var(--summon);
+  background: #f0e6fb;
+}
+.workshop-rarity-options label:has(input:focus-visible) { outline: 3px solid #4d337b; outline-offset: 2px; }
+.workshop-rarity-options .rarity-badge { width: 48px; height: 50px; object-fit: contain; }
+.workshop-form input[type="file"] { padding: 4px; font-size: .875rem; }
+.workshop-form input[type="file"]::file-selector-button {
+  min-height: 44px;
+  margin-inline-end: 8px;
+  padding: 6px 9px;
+  border: 1px solid #ba965c;
+  border-radius: 6px;
+  background: #fff1d4;
+  color: #64462e;
+  font: inherit;
+  cursor: pointer;
+}
+.workshop-image-status, .workshop-save p { color: var(--muted); font-size: .875rem; }
+.workshop-image-status { min-block-size: 1lh; }
+.workshop-save { display: grid; gap: 8px; margin-top: 6px; }
+.workshop-save .button:disabled {
+  justify-self: start;
+  background: #e9e1ed;
+  border-color: #9b879f;
+  color: #57455e;
+  box-shadow: none;
+}
+.workshop-card {
+  display: grid;
+  grid-template-columns: minmax(0, 206px);
+  justify-content: center;
+  justify-items: center;
+  padding: 16px 12px 20px;
+  text-align: center;
+}
+.workshop-card > * { grid-area: 1 / 1; }
+.workshop-card-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2/3;
+}
+.workshop-card-illustration {
+  position: absolute;
+  inset: 5.2% 5%;
+  overflow: hidden;
+  border-radius: 11px;
+}
+.workshop-card-illustration img { width: 100%; height: 100%; object-fit: cover; }
+/* The legacy sample faces have a baked-in frame. Show only the clean center. */
+.workshop-card-illustration img[data-source="sample"] { transform: scale(1.5); transform-origin: center 48%; }
+.workshop-card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 44px solid transparent;
+  border-inline-width: 30px;
+  border-image: url("../../assets/ui/panel-frame-gold.png") 52 36 stretch;
+  pointer-events: none;
+}
+.workshop-card-caption {
+  display: grid;
+  justify-items: center;
+  z-index: 1;
+  align-self: end;
+  width: calc(100% - 46px);
+  margin-bottom: 30px;
+}
+.workshop-card-caption .rarity-badge { width: 62px; height: 58px; object-fit: contain; }
+.workshop-card-name {
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid #dfc797;
+  border-radius: 18px;
+  background: #fff7e8;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .workshop-banner { min-height: 136px; padding: 14px 12px; }
+  .workshop-banner h1 { font-size: 1.6rem; }
+  .workshop-banner p { font-size: .875rem; }
+  .workshop-banner-mascot { inset: auto auto -26px 1%; width: clamp(76px, 23vw, 120px); }
+  .workshop-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+  .workshop-panel-heading { padding: 9px 10px; }
+  .workshop-form { padding: 12px 10px; }
+  .workshop-rarity-options .rarity-badge { width: 43px; height: 45px; }
+}
+
+@media (max-width: 479px) {
+  .workshop-banner {
+    background-image:
+      radial-gradient(ellipse at center, #251e54df, #211d3878 42%, transparent 74%),
+      url("../../assets/backgrounds/summon-mobile.png");
+    background-position: center, center 28%;
+  }
+}
