@@ -15,6 +15,9 @@ PoolEntry(cardId,weight,stock,enabled)
 DrawBatch(id,poolId,time,configSnapshot,results,resourceDelta)
 Collection(cardId,count,firstAt,lastAt); acquisition ledger retains source pool.
 PityState(groupId,counters,guaranteeFlags); Wallet(id,balance); Asset(id,blob,mime); Showcase(id,name,layout,background); Settings.
+
+V0.2 第一輪使用 `custom-gacha` IndexedDB v1 的 `workshop-cards` store。工坊卡片保存 `id`、`name`、`rarity` 與 `image`。圖片為示範素材相對路徑或本機 Blob，與卡片在同一筆交易提交。新增時由 IndexedDB 配發 ID，後續儲存沿用原 ID。複驗以固定網站位址重新整理後從工坊清單開啟原卡為準。
+
 ## 正確性
 每次抽卡在同一 IndexedDB readwrite transaction 驗證當前狀態、計算結果、更新資源/庫存/保底/收藏/歷史；以 batch ID 去重，提交成功後才演出。多抽逐張套用規則；保底優先序與特殊衝突需專項規格。禁止空池、負權重、非有限數值、無候選稀有度、超額抽取；失敗不扣資源。歷史快照保留當時資料。模擬不改正式資料。
 ## 安全及備份

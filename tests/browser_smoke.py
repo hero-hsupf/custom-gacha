@@ -1,5 +1,6 @@
 """Exercise the static prototype with Playwright and optionally capture both viewports."""
 from argparse import ArgumentParser
+from hashlib import sha256
 from pathlib import Path
 import re
 
@@ -249,7 +250,7 @@ def verify_collection_controls(page, grid, mobile, screenshots, width, height):
         expect(mystery).to_be_focused()
 
 
-def verify_workshop_card(preview, rarity):
+def verify_workshop_card(preview, rarity, name="星夜城堡"):
     art = preview.locator(".workshop-card-art")
     illustration = art.locator(".workshop-card-illustration")
     image = preview.get_by_role("img", name="預覽卡面")
@@ -262,7 +263,7 @@ def verify_workshop_card(preview, rarity):
     assert "panel-frame-gold.png" in art.evaluate("el => getComputedStyle(el, '::after').borderImageSource")
     art_box = art.bounding_box()
     assert abs(art_box["height"] - art_box["width"] * 1.5) < 1
-    for layer in (illustration, preview.get_by_role("heading", name="星夜城堡"), preview.get_by_role("img", name=rarity, exact=True)):
+    for layer in (illustration, preview.get_by_role("heading", name=name), preview.get_by_role("img", name=rarity, exact=True)):
         expect(layer).to_be_visible()
         box = layer.bounding_box()
         assert art_box["x"] < box["x"] and box["x"] + box["width"] < art_box["x"] + art_box["width"]
@@ -271,6 +272,106 @@ def verify_workshop_card(preview, rarity):
         const { x, y, width, height } = el.getBoundingClientRect();
         return [x + window.scrollX, y + window.scrollY, width, height];
     }""")
+
+
+def verify_workshop_storage(page, nav, width, height, mobile, screenshots):
+    library = page.get_by_role("region", name="已儲存卡片")
+    entry = library.get_by_role("listitem")
+    editor = page.get_by_role("region", name="卡片編輯器")
+    preview = page.get_by_role("region", name="即時卡片預覽")
+    name = editor.get_by_role("textbox", name="卡片名稱")
+    save = editor.get_by_role("button", name="儲存卡片")
+    save_status = page.locator("#workshop-save-status")
+    image = preview.get_by_role("img", name="預覽卡面")
+    sample = editor.get_by_label("示範圖片")
+    file = editor.get_by_label("選擇本機圖片")
+    image_status = page.locator("#workshop-image-status")
+    fixture = Path(__file__).resolve().parents[1] / "assets/backgrounds/summon-mobile.png"
+    original, edited = "星夜旅人", "星夜旅人・月光版"
+    digest = sha256(fixture.read_bytes()).hexdigest()
+
+    def check_local_image():
+        expect(image).to_have_attribute("src", re.compile(r"^blob:"))
+        image.evaluate("img => img.decode()")
+        assert image.evaluate("""async img => {
+            const bytes = await (await fetch(img.src)).arrayBuffer();
+            const digest = await crypto.subtle.digest('SHA-256', bytes);
+            return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+        }""") == digest
+
+    library.get_by_role("button", name="新增卡片").click()
+    expect(name).to_be_focused()
+    expect(name).to_have_value("")
+    save.click()
+    expect(entry).to_have_count(0)
+    name.fill(original)
+    editor.get_by_role("radio", name="SSR", exact=True).press("Space")
+    file.set_input_files(fixture)
+    expect(image_status).to_have_text("本機圖片已載入預覽。")
+    check_local_image()
+    save.click()
+    expect(save_status).to_contain_text("已儲存卡片")
+    expect(entry).to_have_count(1)
+    saved_id = entry.get_by_role("button").get_attribute("data-card-id")
+    assert saved_id
+
+    page.reload()
+    expect(entry).to_have_count(1)
+    entry.get_by_role("button", name=re.compile(original)).click()
+    expect(name).to_have_value(original)
+    expect(editor.get_by_role("radio", name="SSR", exact=True)).to_be_checked()
+    expect(image_status).to_have_text("已載入儲存的本機圖片。")
+    check_local_image()
+    verify_workshop_card(preview, "SSR", original)
+
+    name.fill(edited)
+    editor.get_by_role("radio", name="UR", exact=True).press("Space")
+    verify_workshop_card(preview, "UR", edited)
+    page.evaluate("""() => {
+        window.originalPut = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = () => { throw new DOMException('Test quota failure', 'QuotaExceededError'); };
+    }""")
+    save.click()
+    expect(save_status).to_contain_text("儲存空間不足")
+    expect(name).to_have_value(edited)
+    expect(entry.get_by_role("button")).to_contain_text(original)
+    expect(entry.get_by_role("button")).not_to_contain_text(edited)
+    page.evaluate("() => { IDBObjectStore.prototype.put = window.originalPut; delete window.originalPut; }")
+
+    editor.locator("form").evaluate("form => { form.requestSubmit(); form.requestSubmit(); }")
+    expect(save_status).to_have_text("已更新這張卡片。")
+    expect(entry).to_have_count(1)
+    expect(entry.get_by_role("button")).to_have_attribute("data-card-id", saved_id)
+    page.reload()
+    expect(entry).to_have_count(1)
+    entry.get_by_role("button", name=re.compile(edited)).click()
+    expect(name).to_have_value(edited)
+    expect(editor.get_by_role("radio", name="UR", exact=True)).to_be_checked()
+    expect(entry.get_by_role("button")).to_have_attribute("data-card-id", saved_id)
+    check_local_image()
+    verify_workshop_card(preview, "UR", edited)
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+    if mobile:
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        box = preview.bounding_box()
+        assert box["y"] + box["height"] <= nav.bounding_box()["y"] - 16
+    if screenshots:
+        page.evaluate("document.activeElement.blur()")
+        if not mobile:
+            page.evaluate("window.scrollTo(0, 0)")
+        page.screenshot(path=screenshots / f"workshop-{width}x{height}-saved.png", full_page=mobile, scale="device")
+
+    sample_art = "cards/card-ssr-spellbook.png"
+    sample.select_option(sample_art)
+    save.click()
+    expect(save_status).to_have_text("已更新這張卡片。")
+    page.reload()
+    expect(entry).to_have_count(1)
+    entry.get_by_role("button", name=re.compile(edited)).click()
+    expect(entry.get_by_role("button")).to_have_attribute("data-card-id", saved_id)
+    expect(sample).to_have_value(sample_art)
+    expect(image).to_have_attribute("src", re.compile(re.escape(sample_art) + "$"))
+    verify_workshop_card(preview, "UR", edited)
 
 
 def verify_workshop(page, nav, width, height, mobile, screenshots):
@@ -284,9 +385,10 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
     assert "cover" in banner.evaluate("el => getComputedStyle(el).backgroundSize")
     expect(banner.locator("img")).to_have_count(1)
     expect(banner.locator("img")).to_have_attribute("src", re.compile(r"/otter-summoner\.png$"))
-    expect(page.get_by_text("原型 · 尚未儲存")).to_be_visible()
+    expect(page.get_by_text("尚未儲存", exact=True)).to_be_visible()
+    expect(page.get_by_text("目前沒有已儲存的卡片。")).to_be_visible()
     save = page.get_by_role("button", name="儲存卡片")
-    expect(save).to_be_disabled()
+    expect(save).to_be_enabled()
     editor = page.get_by_role("region", name="卡片編輯器")
     preview = page.get_by_role("region", name="即時卡片預覽")
     form_box, preview_box = editor.bounding_box(), preview.bounding_box()
@@ -314,6 +416,7 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
         expect(preview.get_by_role("img", name="SSR", exact=True)).to_be_visible()
 
         image = preview.get_by_role("img", name="預覽卡面")
+        image_status = page.locator("#workshop-image-status")
         sample = editor.get_by_label("示範圖片")
         frame = verify_workshop_card(preview, "SSR")
         for choice in sample.locator("option:enabled").all():
@@ -334,7 +437,7 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
         assert verify_workshop_card(preview, "SSR") == frame
         assert image.evaluate("img => img.naturalWidth > img.naturalHeight") == mobile
         assert image.evaluate("img => getComputedStyle(img).transform") == "none"
-        expect(editor.get_by_role("status")).to_have_text("本機圖片已載入預覽。")
+        expect(image_status).to_have_text("本機圖片已載入預覽。")
 
         first_url = image.get_attribute("src")
         file.set_input_files(final_image)
@@ -350,12 +453,12 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
         assert verify_workshop_card(preview, "UR") == frame
 
         file.set_input_files({"name": "invalid.png", "mimeType": "image/png", "buffer": b"invalid"})
-        expect(editor.get_by_role("status")).to_have_text("這個檔案無法顯示，請選擇可讀取的圖片。")
+        expect(image_status).to_have_text("這個檔案無法顯示，請選擇可讀取的圖片。")
         expect(image).to_have_attribute("src", valid_url)
         verify_workshop_card(preview, "UR")
         sample.select_option("cards/card-sr-castle.png")
         expect(image).to_have_attribute("src", re.compile(r"/cards/card-sr-castle\.png$"))
-        expect(editor.get_by_role("status")).to_be_empty()
+        expect(image_status).to_be_empty()
         assert verify_workshop_card(preview, "UR") == frame
         if screenshots and not mobile:
             page.evaluate("window.scrollTo(0, 0)")
@@ -364,7 +467,7 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
         file.set_input_files(backgrounds / "summon-mobile.png")
         expect(image).to_have_attribute("src", re.compile(r"^blob:"))
         assert verify_workshop_card(preview, "UR") == frame
-        expect(editor.get_by_role("status")).to_have_text("本機圖片已載入預覽。")
+        expect(image_status).to_have_text("本機圖片已載入預覽。")
 
     if screenshots and width in (1448, 390):
         page.evaluate("window.scrollTo(0, 0)")
@@ -380,8 +483,9 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
         nav.get_by_role("link", name="召喚" if mobile else "召喚首頁", exact=True).click()
         expect(page.locator(".hero h1")).to_be_focused()
         workshop.click()
-        expect(name).to_have_value("月光雲海")
+        expect(name).to_have_value("")
         expect(editor.get_by_role("radio", name="SR", exact=True)).to_be_checked()
+        verify_workshop_storage(page, nav, width, height, mobile, screenshots)
 
 
 def run():
