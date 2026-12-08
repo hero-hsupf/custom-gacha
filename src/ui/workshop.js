@@ -19,7 +19,10 @@ export function workshopView() {
     <section class="panel workshop-library" aria-labelledby="workshop-library-title">
       <header class="panel-heading workshop-panel-heading">
         <h2 id="workshop-library-title">${icon('cards')} 已儲存卡片</h2>
-        <button class="button button-secondary" id="workshop-new" type="button">新增卡片</button>
+        <div class="workshop-library-actions">
+          <a class="text-link" href="#pools">管理卡池</a>
+          <button class="button button-secondary" id="workshop-new" type="button">新增卡片</button>
+        </div>
       </header>
       <p id="workshop-library-status" role="status">正在讀取本機卡片…</p>
       <ul class="workshop-library-list" aria-label="本機卡片" hidden></ul>

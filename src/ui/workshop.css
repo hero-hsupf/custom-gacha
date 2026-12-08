@@ -24,6 +24,7 @@
 }
 
 .workshop-library { margin-top: 16px; }
+.workshop-library-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .workshop-library .button { min-height: 44px; font-size: .95rem; }
 #workshop-library-status { padding: 10px 16px 14px; color: var(--muted); }
 .workshop-library-list:not([hidden]) {

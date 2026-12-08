@@ -274,6 +274,14 @@ def verify_workshop_card(preview, rarity, name="星夜城堡"):
     }""")
 
 
+def image_sha256(image):
+    return image.evaluate("""async img => {
+        const bytes = await (await fetch(img.src)).arrayBuffer();
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    }""")
+
+
 def verify_workshop_storage(page, nav, width, height, mobile, screenshots):
     library = page.get_by_role("region", name="已儲存卡片")
     entry = library.get_by_role("listitem")
@@ -293,11 +301,7 @@ def verify_workshop_storage(page, nav, width, height, mobile, screenshots):
     def check_local_image():
         expect(image).to_have_attribute("src", re.compile(r"^blob:"))
         image.evaluate("img => img.decode()")
-        assert image.evaluate("""async img => {
-            const bytes = await (await fetch(img.src)).arrayBuffer();
-            const digest = await crypto.subtle.digest('SHA-256', bytes);
-            return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-        }""") == digest
+        assert image_sha256(image) == digest
 
     library.get_by_role("button", name="新增卡片").click()
     expect(name).to_be_focused()
@@ -488,6 +492,189 @@ def verify_workshop(page, nav, width, height, mobile, screenshots):
         verify_workshop_storage(page, nav, width, height, mobile, screenshots)
 
 
+def verify_pool_management(page, nav, width, height, mobile, screenshots):
+    shared_name = "月光魔法師"
+    other_name = "星夜旅人・月光版"
+    fixture = Path(__file__).resolve().parents[1] / "assets/backgrounds/summon-mobile.png"
+    full_flow = width in (1448, 390)
+    if full_flow:
+        page.get_by_role("button", name="新增卡片").click()
+        page.get_by_role("textbox", name="卡片名稱").fill(shared_name)
+        page.get_by_label("選擇本機圖片").set_input_files(fixture)
+        expect(page.locator("#workshop-image-status")).to_have_text("本機圖片已載入預覽。")
+        page.get_by_role("button", name="儲存卡片").click()
+        expect(page.locator("#workshop-save-status")).to_contain_text("已儲存卡片")
+
+    link = page.get_by_role("link", name="管理卡池") if mobile else nav.get_by_role("link", name="卡池列表", exact=True)
+    link.click()
+    expect(page.get_by_role("heading", name="卡池列表", level=1)).to_be_focused()
+    nav_item = nav.get_by_role("link", name="工坊" if mobile else "卡池列表", exact=True)
+    expect(nav_item).to_have_attribute("aria-current", "page")
+    library = page.get_by_role("region", name="我的卡池")
+    editor = page.get_by_role("region", name="卡池編輯器")
+    examples = page.get_by_role("region", name="示範卡池")
+    expect(examples.get_by_role("link", name=re.compile("查看卡池"))).to_have_count(3)
+    expect(library.get_by_text("目前沒有卡池。可先新增一個卡池。")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+    library_box, editor_box = library.bounding_box(), editor.bounding_box()
+    if width >= 980:
+        assert editor_box["x"] >= library_box["x"] + library_box["width"]
+    else:
+        assert editor_box["y"] >= library_box["y"] + library_box["height"]
+    if not full_flow:
+        expect(editor.get_by_text("目前沒有已儲存的卡片。")).to_be_visible()
+        return
+
+    new_pool = library.get_by_role("button", name="新增卡池")
+    pool_name = editor.get_by_role("textbox", name="卡池名稱")
+    introduction = editor.get_by_role("textbox", name="卡池介紹")
+    shared = editor.get_by_role("checkbox", name=re.compile(shared_name))
+    other = editor.get_by_role("checkbox", name=re.compile(other_name))
+    save = editor.get_by_role("button", name="儲存卡池")
+    feedback = editor.locator("#pool-save-status")
+    pool_entries = library.get_by_role("listitem")
+    first_name, second_name = "星夜圖書館", "月光觀測站"
+    first_intro, second_intro = "收藏夜色與雲海。", "在月亮升起時觀察星光。"
+    first_changed = "星夜圖書館・新編"
+    changed_intro = "保留星夜旅人，整理下一份星圖。"
+
+    new_pool.click()
+    expect(pool_name).to_be_focused()
+    save.click()
+    expect(pool_entries).to_have_count(0)
+    pool_name.fill(first_name)
+    introduction.fill(first_intro)
+    shared.press("Space")
+    other.check()
+    expect(editor.get_by_text("已選 2 張")).to_be_visible()
+    save.click()
+    expect(feedback).to_contain_text("已儲存卡池")
+    expect(pool_entries).to_have_count(1)
+    first_id = pool_entries.get_by_role("button").get_attribute("data-pool-id")
+    assert first_id
+
+    new_pool.click()
+    expect(pool_name).to_have_value("")
+    expect(shared).not_to_be_checked()
+    expect(other).not_to_be_checked()
+    pool_name.fill(second_name)
+    introduction.fill(second_intro)
+    shared.check()
+    save.click()
+    expect(feedback).to_contain_text("已儲存卡池")
+    expect(pool_entries).to_have_count(2)
+    second = library.get_by_role("button", name=re.compile(second_name))
+    assert second.get_attribute("data-pool-id") != first_id
+
+    page.reload()
+    expect(pool_entries).to_have_count(2)
+    first = library.get_by_role("button", name=re.compile(first_name))
+    first.click()
+    expect(pool_name).to_have_value(first_name)
+    expect(introduction).to_have_value(first_intro)
+    expect(shared).to_be_checked()
+    expect(other).to_be_checked()
+    second.click()
+    expect(pool_name).to_have_value(second_name)
+    expect(introduction).to_have_value(second_intro)
+    expect(shared).to_be_checked()
+    expect(other).not_to_be_checked()
+    shared_id = shared.get_attribute("value")
+    shared_thumbnail = editor.locator(".pool-card-choice").filter(has_text=shared_name).locator("img")
+    expect(shared_thumbnail).to_have_attribute("src", re.compile("^blob:"))
+    digest = sha256(fixture.read_bytes()).hexdigest()
+    assert image_sha256(shared_thumbnail) == digest
+
+    first.click()
+    pool_name.fill(first_changed)
+    introduction.fill(changed_intro)
+    shared.uncheck()
+    save.click()
+    expect(feedback).to_have_text("已更新這個卡池。")
+    expect(pool_entries).to_have_count(2)
+    expect(first).to_have_attribute("data-pool-id", first_id)
+    page.reload()
+    first.click()
+    expect(pool_name).to_have_value(first_changed)
+    expect(introduction).to_have_value(changed_intro)
+    expect(shared).not_to_be_checked()
+    expect(other).to_be_checked()
+    second.click()
+    expect(pool_name).to_have_value(second_name)
+    expect(introduction).to_have_value(second_intro)
+    expect(shared).to_be_checked()
+    expect(other).not_to_be_checked()
+    expect(editor.get_by_text("已選 1 張")).to_be_visible()
+    expect(shared).to_have_attribute("value", shared_id)
+    assert shared_thumbnail.evaluate("async img => { await img.decode(); return img.naturalWidth; }") > 0
+    assert image_sha256(shared_thumbnail) == digest
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+    if mobile:
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        assert examples.bounding_box()["y"] + examples.bounding_box()["height"] <= nav.bounding_box()["y"] - 16
+    if screenshots:
+        page.evaluate("document.activeElement.blur()")
+        if not mobile:
+            page.evaluate("window.scrollTo(0, 0)")
+        page.screenshot(path=screenshots / f"pool-management-{width}x{height}.png", full_page=mobile, scale="device")
+
+    editor.get_by_role("link", name="前往創作工坊").click()
+    cards = page.get_by_role("region", name="已儲存卡片").get_by_role("listitem")
+    expect(cards).to_have_count(2)
+    shared_card = cards.get_by_role("button", name=re.compile(shared_name))
+    expect(shared_card).to_have_attribute("data-card-id", shared_id)
+    shared_card.click()
+    expect(page.get_by_role("textbox", name="卡片名稱")).to_have_value(shared_name)
+    original_art = page.get_by_role("img", name="預覽卡面")
+    expect(original_art).to_have_attribute("src", re.compile("^blob:"))
+    assert original_art.evaluate("async img => { await img.decode(); return img.naturalWidth; }") > 0
+    assert image_sha256(original_art) == digest
+
+
+def verify_v1_upgrade(browser, url):
+    page = browser.new_page()
+    page.goto(url, wait_until="networkidle")
+    version = page.evaluate("""async () => {
+        const blob = await (await fetch('./assets/backgrounds/summon-mobile.png')).blob();
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open('custom-gacha', 1);
+            request.onupgradeneeded = () => {
+                request.result.createObjectStore('workshop-cards', { keyPath: 'id', autoIncrement: true });
+            };
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                const db = request.result;
+                const tx = db.transaction('workshop-cards', 'readwrite');
+                tx.objectStore('workshop-cards').add({
+                    name: '舊版工坊卡', rarity: 'SR', image: { kind: 'local', blob },
+                });
+                tx.oncomplete = () => { db.close(); resolve(db.version); };
+                tx.onabort = () => { db.close(); reject(tx.error); };
+            };
+        });
+    }""")
+    assert version == 1
+    page.get_by_role("link", name="卡池列表", exact=True).click()
+    card = page.get_by_role("checkbox", name=re.compile("舊版工坊卡"))
+    expect(card).to_be_enabled()
+    expect(card).to_have_attribute("value", "1")
+    page.get_by_role("textbox", name="卡池名稱").fill("資料庫升級驗證")
+    card.check()
+    page.get_by_role("button", name="儲存卡池").click()
+    expect(page.locator("#pool-save-status")).to_contain_text("已儲存卡池")
+    page.reload()
+    page.get_by_role("button", name=re.compile("資料庫升級驗證")).click()
+    expect(card).to_be_checked()
+    page.get_by_role("link", name="前往創作工坊").click()
+    page.get_by_role("button", name=re.compile("舊版工坊卡")).click()
+    expect(page.locator("#workshop-image-status")).to_have_text("已載入儲存的本機圖片。")
+    image = page.get_by_role("img", name="預覽卡面")
+    fixture = Path(__file__).resolve().parents[1] / "assets/backgrounds/summon-mobile.png"
+    assert image_sha256(image) == sha256(fixture.read_bytes()).hexdigest()
+    page.close()
+    print("IndexedDB v1 → v2 保留工坊卡片 ID 與本機圖片")
+
+
 def run():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:3000/")
@@ -498,6 +685,7 @@ def run():
         args.screenshots.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=args.chromium)
+        verify_v1_upgrade(browser, args.url)
         for width, height in [(1448, 1086), (390, 844), (1280, 800), (360, 800), (320, 700), (767, 800), (768, 800)]:
             mobile = width < 768
             scale = {1448: 2, 390: 3}.get(width, 1)
@@ -530,6 +718,7 @@ def run():
                 verify_layout(page, width, height, mobile)
             verify_collection(page, nav, width, height, mobile, args.screenshots)
             verify_workshop(page, nav, width, height, mobile, args.screenshots)
+            verify_pool_management(page, nav, width, height, mobile, args.screenshots)
             assert not errors, errors
             print(f"{width}×{height} 通過")
             page.close()

@@ -94,10 +94,6 @@
 .empty-state .icon { font-size: 1.8rem; color: var(--gold-dark); }
 .profile-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .profile-links a { border: 1px solid var(--gold); border-radius: 8px; padding: 8px 10px; background: var(--cream); }
-.pool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 12px; margin: 12px 0; }
-.pool-list li { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 12px; align-items: start; }
-.pool-list img { border-radius: 4px; }
-.pool-list p { margin: 6px 0; }
 .modal {
   color: var(--text); background: var(--surface); border: 3px double #b88539; border-radius: var(--radius);
   width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 16px;
