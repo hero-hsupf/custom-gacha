@@ -23,6 +23,44 @@
   pointer-events: none;
 }
 
+.workshop-library { margin-top: 16px; }
+.workshop-library .button { min-height: 44px; font-size: .95rem; }
+#workshop-library-status { padding: 10px 16px 14px; color: var(--muted); }
+.workshop-library-list:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 8px;
+  padding: 10px 16px 14px;
+}
+.workshop-library-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #c8a676;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: start;
+}
+.workshop-library-card:hover, .workshop-library-card[aria-current="true"] {
+  border-color: var(--summon);
+  background: #f3ecfb;
+}
+.workshop-library-name { overflow-wrap: anywhere; font-weight: 700; }
+.workshop-library-rarity, .workshop-library-action { color: var(--muted); font-size: .875rem; }
+.workshop-library-rarity {
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff1d4;
+  color: #64462e;
+  font-weight: 700;
+}
+
 .workshop-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
@@ -98,8 +136,9 @@
 .workshop-image-status, .workshop-save p { color: var(--muted); font-size: .875rem; }
 .workshop-image-status { min-block-size: 1lh; }
 .workshop-save { display: grid; gap: 8px; margin-top: 6px; }
+.workshop-save .button { justify-self: start; }
+#workshop-save-status { min-block-size: 1lh; font-weight: 700; }
 .workshop-save .button:disabled {
-  justify-self: start;
   background: #e9e1ed;
   border-color: #9b879f;
   color: #57455e;
@@ -160,6 +199,7 @@
   .workshop-banner h1 { font-size: 1.6rem; }
   .workshop-banner p { font-size: .875rem; }
   .workshop-banner-mascot { inset: auto auto -26px 1%; width: clamp(76px, 23vw, 120px); }
+  .workshop-library { margin-top: 12px; }
   .workshop-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; }
   .workshop-panel-heading { padding: 9px 10px; }
   .workshop-form { padding: 12px 10px; }
