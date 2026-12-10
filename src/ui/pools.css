@@ -34,7 +34,7 @@
 .pool-fields, .pool-picker { min-width: 0; margin: 0; border: 0; }
 .pool-fields { display: grid; gap: 8px; padding: 14px; }
 .pool-fields > label, .pool-picker legend { color: #604134; font-weight: 700; }
-.pool-fields :is(input[type="text"], textarea) {
+.pool-fields :is(input[type="text"], input[type="number"], textarea, select) {
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -67,6 +67,33 @@
 .pool-card-info { display: grid; justify-items: start; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .pool-card-name { font-weight: 700; }
 .pool-card-rarity { font-weight: 700; }
+.pool-probability, .pool-rarity-rates { min-width: 0; margin: 0; }
+.pool-probability {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff9ef;
+}
+.pool-probability legend, .pool-probability > label, .pool-probability h3 { color: #604134; font-weight: 700; }
+.pool-probability label, .pool-probability h3 { font-size: .95rem; }
+.pool-probability p { color: var(--muted); font-size: .875rem; }
+.pool-probability-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 12px; }
+.pool-rarity-rates { padding: 0; border: 0; }
+.pool-rarity-rates legend { padding: 0; font-size: .95rem; }
+.pool-rarity-inputs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+.pool-rarity-inputs label { display: grid; gap: 3px; font-size: .85rem; font-weight: 700; }
+.pool-fields .pool-rarity-inputs input { padding-inline: 6px; }
+.pool-probability-preview { min-width: 0; }
+#pool-probability-status { margin-top: 5px; }
+#pool-probability-status.pool-probability-error { color: #8a3727; font-weight: 700; }
+.pool-probability-preview table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: .9rem; }
+.pool-probability-preview :is(th, td) { padding: 5px; border-bottom: 1px solid var(--border); text-align: start; }
+.pool-probability-preview th { background: #f5e9d3; }
+.pool-probability-preview td:first-child { overflow-wrap: anywhere; }
+.pool-probability-preview :is(th, td):last-child { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pool-save { display: grid; justify-items: start; gap: 6px; margin-top: 8px; }
 .pool-save p { color: var(--muted); font-size: .875rem; }
 .pool-save .button:disabled { background: #e9e1ed; border-color: #9b879f; color: #57455e; box-shadow: none; }
@@ -80,4 +107,10 @@
 
 @media (max-width: 979px) {
   .pool-management { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media (min-width: 1200px) {
+  .pool-probability-layout:has(.pool-rarity-rates:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .pool-rarity-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
