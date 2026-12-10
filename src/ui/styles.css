@@ -140,8 +140,8 @@
   .mascot-note { display: none; }
   .pool-steppers { top: 50%; inset-inline: -5px; translate: 0 -50%; }
   .pool-steppers button:hover { background: #30244788; }
-  .hero-board, .hero-bottom { display: grid; gap: 5px; }
-  .hero-bottom { grid-template-columns: minmax(0, 1fr); }
+  .hero-board, .hero-bottom { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .hero-board { justify-content: stretch; }
   .pool-modes { width: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: 9px; }
   .pool-modes > div { padding: 3px 4px; }
   .pool-modes dt { font-size: .65rem; }

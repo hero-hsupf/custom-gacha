@@ -51,6 +51,42 @@ def verify_layout(page, width, height, mobile):
     return nav
 
 
+def verify_mobile_summon_alignment(page, width, height, screenshots):
+    themes = (
+        ("starry", "星夜祈願卡池"),
+        ("moon", "月光密語卡池"),
+        ("dawn", "晨曦星語卡池"),
+    )
+    hero = page.locator(".hero")
+    next_pool = page.get_by_role("button", name="下一個卡池")
+    for theme, name in themes:
+        expect(hero).to_have_attribute("data-theme", theme)
+        expect(hero.get_by_role("heading", name=name, exact=True)).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth") == width
+        frame = hero.bounding_box()
+        board = hero.locator(".hero-board").bounding_box()
+        for selector in (".pool-modes", ".rate-preview", ".draw-buttons", "#draw-note"):
+            box = hero.locator(selector).bounding_box()
+            left = box["x"] - frame["x"]
+            right = frame["x"] + frame["width"] - box["x"] - box["width"]
+            assert min(left, right) > 0 and abs(left - right) < 1, (width, theme, selector, left, right)
+            if selector != "#draw-note":
+                assert abs(box["width"] - board["width"]) < 1, (width, theme, selector)
+        draw_buttons = hero.locator(".draw-buttons button").all()
+        for button in draw_buttons:
+            expect(button).to_be_disabled()
+        left_button, right_button = [button.bounding_box() for button in draw_buttons]
+        assert abs(left_button["width"] - right_button["width"]) < 1
+        expect(hero.locator("#draw-note")).to_be_visible()
+        verify_rate_panel(page)
+        if screenshots and theme == "moon":
+            page.evaluate("document.activeElement.blur(); window.scrollTo(0, 0)")
+            page.screenshot(path=screenshots / f"summon-moon-{width}x{height}.png", scale="device")
+        next_pool.click()
+    expect(hero).to_have_attribute("data-theme", "starry")
+    page.evaluate("document.activeElement.blur(); window.scrollTo(0, 0)")
+
+
 def verify_interactions(page, nav, mobile):
     page.keyboard.press("Tab")
     expect(page.get_by_role("link", name="跳至主要內容")).to_be_focused()
@@ -688,7 +724,7 @@ def run():
         verify_v1_upgrade(browser, args.url)
         for width, height in [(1448, 1086), (390, 844), (1280, 800), (360, 800), (320, 700), (767, 800), (768, 800)]:
             mobile = width < 768
-            scale = {1448: 2, 390: 3}.get(width, 1)
+            scale = {1448: 2, 390: 3, 360: 3}.get(width, 1)
             page = browser.new_page(
                 viewport={"width": width, "height": height},
                 device_scale_factor=scale, is_mobile=mobile, has_touch=mobile,
@@ -716,6 +752,8 @@ def run():
                 verify_interactions(page, nav, mobile)
                 page.wait_for_load_state("networkidle")
                 verify_layout(page, width, height, mobile)
+            if width in (360, 390):
+                verify_mobile_summon_alignment(page, width, height, args.screenshots)
             verify_collection(page, nav, width, height, mobile, args.screenshots)
             verify_workshop(page, nav, width, height, mobile, args.screenshots)
             verify_pool_management(page, nav, width, height, mobile, args.screenshots)
