@@ -17,6 +17,6 @@ export function renderShell(page) {
       <button type="button" class="icon-button" data-dialog="notifications" aria-label="通知" aria-haspopup="dialog">${icon('bell')}</button>
       <a class="icon-button" href="#profile" aria-label="個人中心"${page === 'profile' ? ' aria-current="page"' : ''}>${navIcon('profile', 'person')}</a>
     </div>`;
-  bottomNav.innerHTML = navLinks(mobileNavigation, page === 'pools' ? 'summon' :
+  bottomNav.innerHTML = navLinks(mobileNavigation, page === 'pools' ? 'workshop' :
     ['history', 'analytics', 'settings', 'showcase', 'backup'].includes(page) ? 'profile' : page);
 }

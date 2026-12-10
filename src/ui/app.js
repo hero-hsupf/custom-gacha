@@ -3,6 +3,7 @@ import { asset, icon, navLinks, rates, sampleCardList } from './components.js';
 import { renderShell } from './shell.js';
 import { bindCollection, collectionView } from './collection.js';
 import { bindWorkshop, workshopView } from './workshop.js';
+import { bindPools, poolsView } from './pools.js';
 
 const main = document.querySelector('main');
 const dialog = document.querySelector('#details-dialog');
@@ -95,18 +96,8 @@ function emptyView(page) {
   </section>`;
 }
 
-function poolListView() {
-  return `<section class="page-panel panel">
-    <header class="page-heading"><h1 tabindex="-1">卡池列表</h1><a class="text-link" href="#summon">返回召喚首頁</a></header>
-    <ul class="pool-list">${pools.map(pool => `<li class="panel">
-      <img src="${cover}" alt=""><div><h2>${pool.name}</h2><p>${pool.description}</p>
-      <a class="button button-secondary" href="#summon/${pool.id}">查看卡池<span class="sr-only"> ${pool.name}</span></a></div>
-    </li>`).join('')}</ul>
-  </section>`;
-}
-
-const pageViews = { summon: homeView, pools: poolListView, collection: collectionView, workshop: workshopView };
-const pageBindings = { collection: bindCollection, workshop: bindWorkshop };
+const pageViews = { summon: homeView, pools: poolsView, collection: collectionView, workshop: workshopView };
+const pageBindings = { pools: bindPools, collection: bindCollection, workshop: bindWorkshop };
 
 function renderRoute(moveFocus = false) {
   const { page, poolIndex } = readRoute(location.hash);

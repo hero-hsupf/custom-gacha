@@ -1,0 +1,83 @@
+.pool-management {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 16px;
+  margin-top: 16px;
+}
+.pool-panel-heading { flex-wrap: wrap; padding: 8px 14px; }
+.pool-panel-heading .button { min-height: 44px; font-size: .95rem; }
+.pool-empty { color: var(--muted); }
+#pool-library-status, .pool-library { padding: 12px 14px; }
+.pool-library:not([hidden]) { display: grid; gap: 8px; }
+.pool-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 10px;
+  border: 1px solid #c8a676;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: start;
+}
+.pool-item-name { grid-column: 1 / -1; overflow-wrap: anywhere; font-weight: 700; }
+.pool-item-count, .pool-item-action { color: var(--muted); font-size: .875rem; }
+.pool-item-action { justify-self: end; }
+.pool-item:hover, .pool-item[aria-current="true"], .pool-card-choice:has(input:checked) {
+  border-color: var(--summon);
+  background: #f3ecfb;
+}
+.pool-fields, .pool-picker { min-width: 0; margin: 0; border: 0; }
+.pool-fields { display: grid; gap: 8px; padding: 14px; }
+.pool-fields > label, .pool-picker legend { color: #604134; font-weight: 700; }
+.pool-fields :is(input[type="text"], textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid #ba965c;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.pool-fields textarea { resize: vertical; }
+.pool-picker { padding: 0; margin-top: 10px; }
+.pool-picker legend { padding: 0; }
+.pool-picker-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; }
+.pool-picker-bar p { color: var(--muted); font-size: .875rem; }
+.pool-card-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.pool-card-choice {
+  display: grid;
+  grid-template-columns: auto 34px minmax(0, 1fr);
+  align-items: center;
+  min-height: 64px;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #c8a676;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.pool-card-choice input { width: 18px; height: 18px; margin: 0; accent-color: #604696; }
+.pool-card-choice img { width: 34px; aspect-ratio: 2/3; object-fit: cover; border-radius: 4px; }
+.pool-card-info { display: grid; justify-items: start; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.pool-card-name { font-weight: 700; }
+.pool-card-rarity { font-weight: 700; }
+.pool-save { display: grid; justify-items: start; gap: 6px; margin-top: 8px; }
+.pool-save p { color: var(--muted); font-size: .875rem; }
+.pool-save .button:disabled { background: #e9e1ed; border-color: #9b879f; color: #57455e; box-shadow: none; }
+#pool-save-status { min-block-size: 1lh; font-weight: 700; }
+.pool-examples { margin-top: 18px; }
+.pool-examples h2 { color: #594035; }
+.pool-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr)); gap: 12px; margin: 12px 0; }
+.pool-list li { display: grid; grid-template-columns: 58px 1fr; gap: 12px; padding: 12px; align-items: start; }
+.pool-list img { border-radius: 4px; }
+.pool-list p { margin: 6px 0; }
+
+@media (max-width: 979px) {
+  .pool-management { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
