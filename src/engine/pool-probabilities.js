@@ -10,6 +10,22 @@ export function calculatePoolProbabilities(cards, settings) {
   if (settings.mode === 'equal') {
     return { valid: true, results: cards.map(card => ({ card, points: fullProbability / cards.length })) };
   }
+  if (settings.mode === 'weight') {
+    const weights = cards.map(card => settings.weights?.[card.id] ?? 1);
+    if (weights.some(weight => !Number.isSafeInteger(weight) || weight < 0)) {
+      return { valid: false, invalid: true, results: [] };
+    }
+    if (cards.length === 0) return { valid: true, results: [] };
+    const totalWeight = weights.reduce((sum, weight) => sum + BigInt(weight), 0n);
+    if (totalWeight === 0n) return { valid: false, zeroWeight: true, results: [] };
+    return {
+      valid: true,
+      results: cards.map((card, index) => ({
+        card,
+        points: fullProbability * weights[index] / Number(totalWeight),
+      })),
+    };
+  }
 
   const entries = Object.entries(settings.rates);
   const invalid = entries.some(([, points]) => !Number.isInteger(points) || points < 0 || points > fullProbability);

@@ -8,6 +8,23 @@ const cards = [
   { id: 3, rarity: 'UR' },
 ];
 
+test('card weights default to one and normalize explicit weights including zero', () => {
+  const preview = weights => calculatePoolProbabilities(cards, { mode: 'weight', weights }).results.map(item => item.points);
+  assert.deepEqual(preview({}), Array(3).fill(fullProbability / 3));
+  assert.deepEqual(preview({ 1: 1, 2: 2, 3: 7 }), [1000, 2000, 7000]);
+  assert.deepEqual(preview({ 1: 0, 2: 1, 3: 1 }), [0, 5000, 5000]);
+  assert.deepEqual(preview({ 99: 500 }), preview({}));
+});
+
+test('card weights reject invalid values and a zero total for nonempty pools', () => {
+  for (const weight of [-1, 0.5, NaN, Number.MAX_SAFE_INTEGER + 1]) {
+    assert.equal(calculatePoolProbabilities(cards, { mode: 'weight', weights: { 1: weight } }).invalid, true);
+  }
+  const weights = { 1: 0, 2: 0, 3: 0 };
+  assert.equal(calculatePoolProbabilities(cards, { mode: 'weight', weights }).zeroWeight, true);
+  assert.deepEqual(calculatePoolProbabilities([], { mode: 'weight', weights }), { valid: true, results: [] });
+});
+
 test('equal mode gives every selected card the same probability', () => {
   const { valid, results } = calculatePoolProbabilities(cards, { mode: 'equal' });
   assert.equal(valid, true);

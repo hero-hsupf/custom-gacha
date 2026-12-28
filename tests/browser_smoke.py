@@ -815,7 +815,67 @@ def verify_pool_probability_settings(browser, url, width, height, mobile, scale,
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)" if mobile else "window.scrollTo(0, 0)")
         page.screenshot(path=screenshots / f"pool-probability-{width}x{height}.png", full_page=mobile, scale="device")
 
-    library.get_by_role("button", name="新增卡池").click()
+    mode.select_option("weight")
+    weights = [editor.get_by_role("spinbutton", name=f"{name} 權重", exact=True)
+               for name in ("星河旅人", "月光城堡", "星夜水獺")]
+    for weight in weights:
+        expect(weight).to_have_value("1")
+        weight.fill("0")
+    expect(status).to_contain_text("總權重為 0")
+    expect(save).to_be_disabled()
+    expect(preview).to_be_hidden()
+    weights[0].fill("0.5")
+    expect(status).to_contain_text("的整數")
+    expect(save).to_be_disabled()
+    weights[0].fill("1")
+    expect(preview.get_by_role("cell", name="0.00%", exact=True)).to_have_count(2)
+    for weight, value in zip(weights, ("1", "2", "7")):
+        weight.fill(value)
+    for value in ("10.00%", "20.00%", "70.00%"):
+        expect(preview.get_by_role("cell", name=value, exact=True)).to_be_visible()
+    save.click()
+    expect(page.locator("#pool-save-status")).to_have_text("已更新這個卡池。")
+
+    new_pool = library.get_by_role("button", name="新增卡池")
+    new_pool.click()
+    pool_name.fill("星河測試池")
+    card.check()
+    mode.select_option("weight")
+    expect(weights[0]).to_have_value("1")
+    weights[0].fill("9")
+    save.click()
+    expect(page.locator("#pool-save-status")).to_contain_text("已儲存卡池")
+    page.reload()
+    library.get_by_role("button", name=re.compile("星河測試池")).click()
+    expect(mode).to_have_value("weight")
+    expect(weights[0]).to_have_value("9")
+    saved_pool.click()
+    expect(mode).to_have_value("weight")
+    expect(saved_pool).to_have_attribute("data-pool-id", "4")
+    for weight, value in zip(weights, ("1", "2", "7")):
+        expect(weight).to_have_value(value)
+    for value in ("10.00%", "20.00%", "70.00%"):
+        expect(preview.get_by_role("cell", name=value, exact=True)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+    if screenshots:
+        page.evaluate("document.activeElement.blur()")
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)" if mobile else "window.scrollTo(0, 0)")
+        page.screenshot(path=screenshots / f"pool-weights-{width}x{height}.png", full_page=mobile, scale="device")
+
+    new_pool.click()
+    pool_name.fill("空權重卡池")
+    mode.select_option("weight")
+    expect(status).to_have_text("目前沒有可計算的機率。")
+    expect(save).to_be_enabled()
+    save.click()
+    expect(page.locator("#pool-save-status")).to_contain_text("已儲存卡池")
+    page.reload()
+    library.get_by_role("button", name=re.compile("空權重卡池")).click()
+    expect(mode).to_have_value("weight")
+    expect(status).to_have_text("目前沒有可計算的機率。")
+    expect(preview).to_be_hidden()
+
+    new_pool.click()
     pool_name.fill("空卡池草稿")
     mode.select_option("rarity")
     sr.fill("15")
@@ -834,7 +894,7 @@ def verify_pool_probability_settings(browser, url, width, height, mobile, scale,
     expect(save).to_be_disabled()
     assert not errors, errors
     page.close()
-    print(f"{width}×{height} 既有卡池、兩種機率、錯誤校驗與空池保存通過")
+    print(f"{width}×{height} 三種機率、逐池權重、重整與空池保存通過")
 
 
 def run():
