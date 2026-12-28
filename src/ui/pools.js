@@ -2,6 +2,7 @@ import { listWorkshopCards } from '../storage/workshop-cards.js';
 import { listWorkshopPools, saveWorkshopPool } from '../storage/workshop-pools.js';
 import { asset, icon } from './components.js';
 import { pools } from './data.js';
+import { bindPoolProbability, poolProbabilityView } from './pool-probabilities.js';
 
 export function poolsView() {
   return `
@@ -46,6 +47,7 @@ export function poolsView() {
                 <p id="pool-card-empty" class="pool-empty">目前沒有已儲存的卡片。</p>
                 <div class="pool-card-choices"></div>
               </fieldset>
+              ${poolProbabilityView()}
               <div class="pool-save">
                 <button class="button button-primary" type="submit" aria-describedby="pool-save-note">儲存卡池</button>
                 <p id="pool-save-note">卡池儲存在這台裝置的瀏覽器。</p>
@@ -89,7 +91,9 @@ export function bindPools(container) {
   const cardCount = form.querySelector('#pool-card-count');
   const saveButton = form.querySelector('[type="submit"]');
   const saveStatus = form.querySelector('#pool-save-status');
+  const probability = bindPoolProbability(form);
   const savedPools = new Map();
+  const cardsById = new Map();
   const objectUrls = [];
   let editingId;
   let disposed = false;
@@ -115,6 +119,7 @@ export function bindPools(container) {
   function renderCardChoices(cards) {
     container.querySelector('#pool-card-empty').hidden = cards.length > 0;
     const entries = cards.map(card => {
+      cardsById.set(card.id, card);
       const entry = cardTemplate.content.cloneNode(true);
       entry.querySelector('input').value = card.id;
       entry.querySelector('.pool-card-name').textContent = card.name;
@@ -136,7 +141,9 @@ export function bindPools(container) {
   }
 
   function updateCount() {
-    cardCount.textContent = `已選 ${selectedCardIds().length} 張`;
+    const ids = selectedCardIds();
+    cardCount.textContent = `已選 ${ids.length} 張`;
+    probability.selectCards(ids.map(id => cardsById.get(id)));
   }
 
   function openPool(pool) {
@@ -146,6 +153,7 @@ export function bindPools(container) {
     name.setCustomValidity('');
     const selected = new Set(pool?.cardIds);
     for (const input of picker.querySelectorAll('input')) input.checked = selected.has(Number(input.value));
+    probability.load(pool?.probability);
     updateCount();
     editorState.textContent = pool ? '已儲存於本機' : '尚未儲存';
     saveStatus.textContent = '';
@@ -173,6 +181,8 @@ export function bindPools(container) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (fields.disabled) return;
+    const { settings, valid } = probability.validate();
+    if (!valid) return;
     const poolName = name.value.trim();
     if (!poolName) {
       name.setCustomValidity('請輸入卡池名稱。');
@@ -180,7 +190,7 @@ export function bindPools(container) {
       return;
     }
     const existing = editingId !== undefined;
-    const record = { name: poolName, description: description.value.trim(), cardIds: selectedCardIds() };
+    const record = { name: poolName, description: description.value.trim(), cardIds: selectedCardIds(), probability: settings };
     if (existing) record.id = editingId;
     disableControls(true);
     saveStatus.textContent = '正在儲存卡池…';

@@ -711,6 +711,132 @@ def verify_v1_upgrade(browser, url):
     print("IndexedDB v1 → v2 保留工坊卡片 ID 與本機圖片")
 
 
+def verify_pool_probability_settings(browser, url, width, height, mobile, scale, screenshots):
+    page = browser.new_page(
+        viewport={"width": width, "height": height},
+        device_scale_factor=scale, is_mobile=mobile, has_touch=mobile, reduced_motion="reduce",
+    )
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(url, wait_until="networkidle")
+    page.evaluate("""async () => {
+        const art = await (await fetch('./assets/backgrounds/summon-mobile.png')).blob();
+        await new Promise((resolve, reject) => {
+            const request = indexedDB.open('custom-gacha', 2);
+            request.onupgradeneeded = () => {
+                request.result.createObjectStore('workshop-cards', { keyPath: 'id', autoIncrement: true });
+                request.result.createObjectStore('workshop-pools', { keyPath: 'id', autoIncrement: true });
+            };
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                const db = request.result;
+                const tx = db.transaction(['workshop-cards', 'workshop-pools'], 'readwrite');
+                const cards = tx.objectStore('workshop-cards');
+                cards.add({ id: 7, name: '星河旅人', rarity: 'SR', image: { kind: 'local', blob: art } });
+                cards.add({ id: 8, name: '月光城堡', rarity: 'SR', image: { kind: 'sample', path: 'cards/card-sr-castle.png' } });
+                cards.add({ id: 9, name: '星夜水獺', rarity: 'UR', image: { kind: 'sample', path: 'cards/card-ur-otter.png' } });
+                tx.objectStore('workshop-pools').add({
+                    id: 4, name: '星月典藏', description: '保留先前收藏的三張卡。', cardIds: [7, 8, 9],
+                });
+                tx.oncomplete = () => { db.close(); resolve(); };
+                tx.onabort = () => { db.close(); reject(tx.error); };
+            };
+        });
+    }""")
+    page.goto(url + "#pools")
+    library = page.get_by_role("region", name="我的卡池")
+    editor = page.get_by_role("region", name="卡池編輯器")
+    saved_pool = library.get_by_role("button", name=re.compile("星月典藏"))
+    pool_name = editor.get_by_role("textbox", name="卡池名稱")
+    mode = editor.get_by_role("combobox", name="分配模式")
+    save = editor.get_by_role("button", name="儲存卡池")
+    status = page.locator("#pool-probability-status")
+    preview = editor.get_by_role("table", name="每張卡片機率")
+    saved_pool.click()
+    expect(saved_pool).to_have_attribute("data-pool-id", "4")
+    expect(pool_name).to_have_value("星月典藏")
+    expect(editor.get_by_role("textbox", name="卡池介紹")).to_have_value("保留先前收藏的三張卡。")
+    expect(mode).to_have_value("equal")
+    expect(preview.get_by_role("cell", name="33.3333%", exact=True)).to_have_count(3)
+    expect(editor.get_by_role("checkbox", checked=True)).to_have_count(3)
+    card = editor.get_by_role("checkbox", name=re.compile("星河旅人"))
+    expect(card).to_have_attribute("value", "7")
+    save.click()
+    expect(page.locator("#pool-save-status")).to_have_text("已更新這個卡池。")
+    page.reload()
+    saved_pool.click()
+    expect(mode).to_have_value("equal")
+    expect(preview.get_by_role("cell", name="33.3333%", exact=True)).to_have_count(3)
+
+    mode.select_option("rarity")
+    sr = editor.get_by_role("spinbutton", name="SR 機率（%）", exact=True)
+    ur = editor.get_by_role("spinbutton", name="UR 機率（%）", exact=True)
+    r = editor.get_by_role("spinbutton", name="R 機率（%）", exact=True)
+    sr.fill("60")
+    ur.fill("35")
+    expect(editor.get_by_text("合計 95.00%", exact=True)).to_be_visible()
+    expect(status).to_contain_text("合計須為 100%")
+    expect(save).to_be_disabled()
+    expect(preview).to_be_hidden()
+    r.fill("5")
+    expect(editor.get_by_text("合計 100.00%", exact=True)).to_be_visible()
+    expect(status).to_contain_text("沒有卡片：R")
+    expect(save).to_be_disabled()
+    r.fill("0")
+    sr.fill("65.001")
+    expect(status).to_contain_text("最多輸入兩位小數")
+    expect(save).to_be_disabled()
+    sr.fill("65")
+    expect(save).to_be_enabled()
+    expect(preview.get_by_role("cell", name="32.50%", exact=True)).to_have_count(2)
+    expect(preview.get_by_role("row", name=re.compile("星夜水獺")).get_by_role("cell", name="35.00%")).to_be_visible()
+    card.uncheck()
+    expect(preview.get_by_role("cell", name="65.00%", exact=True)).to_have_count(1)
+    card.check()
+    save.click()
+    expect(page.locator("#pool-save-status")).to_have_text("已更新這個卡池。")
+    page.reload()
+    saved_pool.click()
+    expect(saved_pool).to_have_attribute("data-pool-id", "4")
+    expect(mode).to_have_value("rarity")
+    expect(sr).to_have_value("65")
+    expect(ur).to_have_value("35")
+    expect(editor.get_by_role("checkbox", checked=True)).to_have_count(3)
+    expect(preview.get_by_role("cell", name="32.50%", exact=True)).to_have_count(2)
+    expect(preview.get_by_role("cell", name="35.00%", exact=True)).to_have_count(1)
+    local_image = editor.locator(".pool-card-choice").filter(has_text="星河旅人").locator("img")
+    expect(local_image).to_have_attribute("src", re.compile("^blob:"))
+    fixture = Path(__file__).resolve().parents[1] / "assets/backgrounds/summon-mobile.png"
+    assert image_sha256(local_image) == sha256(fixture.read_bytes()).hexdigest()
+    assert page.evaluate("document.documentElement.scrollWidth") == width
+
+    if screenshots:
+        page.evaluate("document.activeElement.blur()")
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)" if mobile else "window.scrollTo(0, 0)")
+        page.screenshot(path=screenshots / f"pool-probability-{width}x{height}.png", full_page=mobile, scale="device")
+
+    library.get_by_role("button", name="新增卡池").click()
+    pool_name.fill("空卡池草稿")
+    mode.select_option("rarity")
+    sr.fill("15")
+    expect(status).to_have_text("目前沒有可計算的機率。")
+    expect(preview).to_be_hidden()
+    expect(save).to_be_enabled()
+    save.click()
+    expect(page.locator("#pool-save-status")).to_contain_text("已儲存卡池")
+    page.reload()
+    library.get_by_role("button", name=re.compile("空卡池草稿")).click()
+    expect(mode).to_have_value("rarity")
+    expect(sr).to_have_value("15")
+    expect(status).to_have_text("目前沒有可計算的機率。")
+    card.check()
+    expect(status).to_contain_text("合計須為 100%")
+    expect(save).to_be_disabled()
+    assert not errors, errors
+    page.close()
+    print(f"{width}×{height} 既有卡池、兩種機率、錯誤校驗與空池保存通過")
+
+
 def run():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:3000/")
@@ -760,6 +886,8 @@ def run():
             assert not errors, errors
             print(f"{width}×{height} 通過")
             page.close()
+            if width in (1448, 390):
+                verify_pool_probability_settings(browser, args.url, width, height, mobile, scale, args.screenshots)
         browser.close()
 
 
