@@ -1,15 +1,24 @@
 const databaseName = 'custom-gacha';
 export const workshopCardStore = 'workshop-cards';
 export const workshopPoolStore = 'workshop-pools';
+export const summonStore = 'summon-history';
+export const collectionStore = 'owned-cards';
 
-function openDatabase() {
+export function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(databaseName, 2);
+    const request = indexedDB.open(databaseName, 3);
     request.onupgradeneeded = ({ oldVersion }) => {
       if (oldVersion < 1) request.result.createObjectStore(workshopCardStore, { keyPath: 'id', autoIncrement: true });
       if (oldVersion < 2) request.result.createObjectStore(workshopPoolStore, { keyPath: 'id', autoIncrement: true });
+      if (oldVersion < 3) {
+        request.result.createObjectStore(summonStore, { keyPath: 'id' });
+        request.result.createObjectStore(collectionStore, { keyPath: 'id' });
+      }
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      request.result.onversionchange = () => request.result.close();
+      resolve(request.result);
+    };
     request.onerror = () => reject(request.error);
   });
 }

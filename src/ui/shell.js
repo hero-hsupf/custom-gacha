@@ -4,6 +4,7 @@ import { asset, icon, navIcon, navLinks } from './components.js';
 const logo = asset('brand/logo-primary.png');
 
 export function renderShell(page) {
+  if (page === 'draw') page = 'summon';
   const sidebar = document.querySelector('#sidebar');
   const topbar = document.querySelector('#topbar');
   const bottomNav = document.querySelector('#bottom-nav');

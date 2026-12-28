@@ -53,7 +53,7 @@ export const sampleCards = [
 ];
 
 export const secondaryPages = {
-  collection: ['收藏圖鑑', 'book', '尚無收藏', '抽卡功能開放後，取得的卡片會顯示在圖鑑中。'],
+  collection: ['收藏圖鑑', 'book', '尚無收藏', '從自訂卡池取得的卡片會顯示在這裡。'],
   workshop: ['創作工坊', 'tools', '尚無自訂內容', '建立與編輯功能會在後續版本開放。'],
   history: ['抽卡歷史', 'history', '尚無抽卡紀錄', '目前只開放瀏覽示範卡池。'],
   analytics: ['數據分析', 'chart', '尚無統計資料', '取得抽卡紀錄之後，這裡會顯示統計結果。'],
@@ -68,7 +68,7 @@ export function readRoute(hash) {
   if (page === 'summon') {
     return { page, poolIndex: pools.findIndex(({ id }) => id === pool) };
   }
-  if (page === 'pools' || Object.hasOwn(secondaryPages, page)) return { page };
+  if (page === 'pools' || page === 'draw' || Object.hasOwn(secondaryPages, page)) return { page };
   return { page: 'summon' };
 }
 

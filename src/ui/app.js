@@ -4,6 +4,7 @@ import { renderShell } from './shell.js';
 import { bindCollection, collectionView } from './collection.js';
 import { bindWorkshop, workshopView } from './workshop.js';
 import { bindPools, poolsView } from './pools.js';
+import { bindSingleSummon, bindSummonHistory, singleSummonView, summonHistoryView } from './single-summon.js';
 
 const main = document.querySelector('main');
 const dialog = document.querySelector('#details-dialog');
@@ -53,7 +54,7 @@ function homeView() {
               <button type="button" class="button button-secondary button-ornate" disabled aria-describedby="draw-note">單次召喚</button>
               <button type="button" class="button button-primary button-ornate" disabled aria-describedby="draw-note">十連召喚</button>
             </div>
-            <p id="draw-note">召喚尚未開放 · V0.3</p>
+            <p id="draw-note">示範卡池僅供預覽</p>
           </div>
         </div>
       </div>
@@ -65,7 +66,10 @@ function homeView() {
       <section class="panel collection-preview" aria-labelledby="sample-heading">
         <header class="panel-heading">
           <h2 id="sample-heading">${icon('spark')} 卡片示例</h2>
-          <a class="text-link" href="#history">查看抽卡歷史</a>
+          <div class="summon-links">
+            <a class="text-link" href="#history">查看抽卡歷史</a>
+            <a class="text-link" href="#draw">自訂卡池召喚</a>
+          </div>
         </header>
         ${sampleCardList()}
       </section>
@@ -96,8 +100,8 @@ function emptyView(page) {
   </section>`;
 }
 
-const pageViews = { summon: homeView, pools: poolsView, collection: collectionView, workshop: workshopView };
-const pageBindings = { pools: bindPools, collection: bindCollection, workshop: bindWorkshop };
+const pageViews = { summon: homeView, pools: poolsView, collection: collectionView, workshop: workshopView, draw: singleSummonView, history: summonHistoryView };
+const pageBindings = { pools: bindPools, collection: bindCollection, workshop: bindWorkshop, draw: bindSingleSummon, history: bindSummonHistory };
 
 function renderRoute(moveFocus = false) {
   const { page, poolIndex } = readRoute(location.hash);
@@ -137,7 +141,7 @@ function openDialog(kind, trigger) {
       <table><thead><tr><th scope="col">稀有度</th><th scope="col">機率</th></tr></thead>
       <tbody>${rarities.map((rarity, index) => `<tr><th scope="row">${rarity}</th><td>${pool.rates[index].toFixed(2)}%</td></tr>`).join('')}</tbody>
       <tfoot><tr><th scope="row">合計</th><td>100.00%</td></tr></tfoot></table>
-      <p>此機率僅供原型展示。召喚功能將於 V0.3 開放。</p>`;
+      <p>此處顯示示範卡池的機率。單次召喚可從自訂卡池進行。</p>`;
   } else if (kind === 'contents') {
     title.textContent = '可獲得內容';
     content.innerHTML = `<p><strong>${pool.name}</strong> · 卡片示例</p>${sampleCardList()}`;

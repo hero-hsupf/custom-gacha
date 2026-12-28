@@ -1,6 +1,7 @@
 import { asset, icon, rarityBadge } from './components.js';
 import { rarities, secondaryPages } from './data.js';
 import { collectionExamples, findCollectionExamples } from './collection-data.js';
+import { bindOwnedCards } from './single-summon.js';
 
 const cardBack = 'cards/card-back.png';
 
@@ -99,12 +100,14 @@ export function collectionView() {
         <header class="panel-heading collection-panel-heading">
           <h2 id="collection-ownership-title">${icon('spark')} 我的收藏</h2>
         </header>
-        <div class="empty-state collection-empty">
+        <div class="empty-state collection-empty" data-saved-empty>
           <img src="${asset('nav/nav-collection.png')}" alt="">
           <h3>${emptyTitle}</h3>
           <p>${emptyDescription}</p>
           <a class="button button-secondary" href="#summon">返回召喚首頁</a>
         </div>
+        <p data-saved-status role="status"></p>
+        <div class="saved-card-grid" data-saved-cards></div>
       </section>
     </div>
     <dialog class="modal collection-dialog" aria-labelledby="collection-dialog-title">
@@ -158,4 +161,5 @@ export function bindCollection(container) {
   });
   dialog.addEventListener('close', () => dialogTrigger?.focus({ preventScroll: true }));
   refresh();
+  return bindOwnedCards(container);
 }
