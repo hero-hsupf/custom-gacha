@@ -1,0 +1,65 @@
+.summon-reveal {
+  width: min(960px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
+  padding: 0; overflow: auto; border: 3px double #e6bf75; border-radius: 19px;
+  background: #20183d; color: #fff1ce; text-align: center;
+}
+.summon-reveal::backdrop { background: #0c081cd9; }
+.reveal-scene {
+  padding: clamp(14px, 3vh, 28px);
+  background: linear-gradient(#140d3655, #180f39a8), url('../../assets/backgrounds/summon-desktop.png') center / cover;
+}
+.reveal-scene h2 { margin: 0; overflow-wrap: anywhere; text-shadow: 0 2px 8px #160e2a; }
+.reveal-stage {
+  position: relative; isolation: isolate; display: grid; place-items: center;
+  height: min(52dvh, 420px); perspective: 900px;
+}
+.reveal-stage > img, .reveal-glow { position: absolute; pointer-events: none; }
+.reveal-circle { width: min(88%, 550px); max-height: 100%; object-fit: contain; opacity: .8; filter: drop-shadow(0 0 24px #ffd68988); }
+.reveal-card {
+  position: relative; z-index: 1; width: min(43vw, 220px, 33dvh); padding: 0; border: 0;
+  border-radius: 10px; background: transparent; cursor: pointer; transform-origin: center;
+}
+.reveal-card:disabled { cursor: default; }
+.reveal-card img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: contain; border-radius: inherit; filter: drop-shadow(0 10px 22px #0c071ddb); }
+.reveal-prompt { min-height: 48px; margin: 0 0 6px; display: grid; place-items: center; font-weight: 700; }
+.reveal-badge { width: 46px; height: 46px; object-fit: contain; }
+.reveal-trail { width: min(82%, 530px); opacity: 0; }
+.reveal-sparkle { width: clamp(12px, 4vw, 38px); opacity: 0; }
+.reveal-sparkle:nth-of-type(3) { --x: -32vw; --y: -100px; }
+.reveal-sparkle:nth-of-type(4) { --x: 25vw; --y: -93px; animation-delay: .26s; }
+.reveal-sparkle:nth-of-type(5) { --x: -25vw; --y: 114px; animation-delay: .48s; }
+.reveal-sparkle:nth-of-type(6) { --x: 32vw; --y: 110px; animation-delay: .64s; }
+.reveal-sparkle:nth-of-type(7) { --x: -18vw; --y: -136px; animation-delay: .77s; }
+.reveal-sparkle:nth-of-type(8) { --x: 14vw; --y: 130px; animation-delay: .9s; }
+[data-phase="opening"] .reveal-circle { animation: reveal-circle 3s ease-out both; }
+[data-phase="opening"] .reveal-card { animation: reveal-rise 3s ease-out both; }
+[data-phase="opening"] .reveal-trail { animation: reveal-trail 2.8s ease-in-out both; }
+[data-phase="opening"] .reveal-sparkle { animation-name: reveal-gather; animation-duration: 1.9s; animation-timing-function: ease-in; }
+[data-phase="turning"] .reveal-card { animation: reveal-turn-out 230ms ease-in both; }
+[data-phase="revealed"] .reveal-circle { opacity: .34; }
+.reveal-glow { width: min(55%, 350px); aspect-ratio: 1; border-radius: 50%; opacity: 0; box-shadow: 0 0 48px 25px var(--reveal-color, #f1dab3); }
+.reveal-orbit { width: min(88%, 480px); opacity: 0; }
+[data-rarity="n"] { --reveal-color: #efd0a0; }
+[data-rarity="r"] { --reveal-color: #81bfff; }
+[data-rarity="sr"] { --reveal-color: #c08aff; }
+[data-rarity="ssr"] { --reveal-color: #ffce66; }
+[data-rarity="ur"] { --reveal-color: #c994ff; }
+.reveal-effects .reveal-card { animation: reveal-turn-in 260ms ease-out both; }
+.reveal-effects .reveal-glow { animation: reveal-halo 950ms ease-out both; }
+.reveal-effects:is([data-rarity="ssr"], [data-rarity="ur"]) .reveal-orbit { animation: reveal-orbit 1.15s ease-out both; }
+.reveal-effects[data-rarity="ur"] .reveal-glow { animation: reveal-ur 1.35s ease-out both; }
+@keyframes reveal-circle { from { opacity: .25; transform: rotate(-25deg) scale(.9); } to { opacity: .8; transform: rotate(0); } }
+@keyframes reveal-rise { 0%, 42% { opacity: 0; transform: translateY(55px) scale(.72); } 85%, 100% { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes reveal-trail { 0%, 100% { opacity: 0; transform: scale(1.15); } 55% { opacity: .72; transform: scale(.7) rotate(17deg); } }
+@keyframes reveal-gather { 0% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.8); } 22% { opacity: .94; } 100% { opacity: 0; transform: translate(0, 0) scale(.35); } }
+@keyframes reveal-turn-out { to { transform: rotateY(90deg); } }
+@keyframes reveal-turn-in { from { transform: rotateY(-90deg); } }
+@keyframes reveal-halo { from { opacity: .65; transform: scale(.55); } to { opacity: 0; transform: scale(1.15); } }
+@keyframes reveal-orbit { from { opacity: .9; transform: scale(.66) rotate(-12deg); } to { opacity: 0; transform: scale(1.13) rotate(14deg); } }
+@keyframes reveal-ur { 0% { opacity: .72; transform: scale(.5); } 38% { opacity: .15; } 58% { opacity: .6; box-shadow: 0 0 65px 26px #ffce77, 0 0 80px 45px #a77aff; } 100% { opacity: 0; transform: scale(1.35); } }
+@media (max-width: 767px) {
+  .reveal-scene { background-image: linear-gradient(#140d3655, #180f39a8), url('../../assets/backgrounds/summon-mobile.png'); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summon-reveal *, .summon-reveal *::before, .summon-reveal *::after { animation: none !important; }
+}

@@ -1,6 +1,7 @@
 import { prepareSingleSummon } from '../engine/single-summon.js';
 import { listOwnedCards, listSummons, saveSingleSummon } from '../storage/summon-records.js';
 import { asset, icon } from './components.js';
+import { playSingleReveal } from '../reveal/single-reveal.js';
 
 function byNewest(first, second) {
   return second.createdAt - first.createdAt;
@@ -51,6 +52,7 @@ export function bindSingleSummon(container, pool, cards) {
   let busy = false;
   let completed = false;
   let disposed = false;
+  let disposeReveal;
 
   function updateControls() {
     const { reason } = prepareSingleSummon(pool, cards);
@@ -83,8 +85,11 @@ export function bindSingleSummon(container, pool, cards) {
       const record = await saveSingleSummon(pool.id, crypto.randomUUID());
       if (disposed) return;
       completed = true;
-      showResult(record);
-      container.querySelector('#summon-result-title').focus();
+      showResult();
+      disposeReveal = playSingleReveal(record.card, () => showResult(record), () => {
+        disposeReveal = undefined;
+        container.querySelector('#summon-result-title').focus();
+      });
     } catch {
       if (!disposed) {
         button.disabled = true;
@@ -108,6 +113,7 @@ export function bindSingleSummon(container, pool, cards) {
 
   return () => {
     disposed = true;
+    disposeReveal?.();
     for (const url of urls) URL.revokeObjectURL(url);
   };
 }
