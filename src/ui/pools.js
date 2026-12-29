@@ -9,6 +9,7 @@ export function poolsView() {
     <div class="pool-page">
       <header class="page-heading">
         <h1 tabindex="-1">卡池列表</h1>
+        <a class="text-link" href="#draw">自訂卡池召喚</a>
         <a class="text-link" href="#summon">返回召喚首頁</a>
       </header>
       <div class="pool-management">

@@ -1,0 +1,16 @@
+.summon-content { display: grid; padding: 16px; gap: 12px; }
+.summon-content .button { justify-self: start; }
+.summon-content .button:disabled { opacity: .6; }
+.summon-content .button[hidden] { display: none; }
+.summon-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.summoned-card { display: grid; grid-template-columns: minmax(64px, 36%) minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--gold); border-radius: 10px; background: #fff7e9; overflow-wrap: anywhere; }
+.summoned-card img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 7px; }
+.saved-card-grid:not(:empty) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 12px; padding: 12px; }
+[data-saved-empty][hidden] { display: none; }
+
+.home-pool-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 12px; }
+.home-pool-picker select { flex: 1 1 160px; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px; font: inherit; background: var(--surface); color: var(--text); border: 1px solid var(--gold); border-radius: 8px; }
+.home-summon-result { margin-bottom: 12px; }
+.home-summon-result .summoned-card img { max-width: 145px; }
+.home-summon-result .summoned-card { grid-template-columns: minmax(64px, min(36%, 145px)) minmax(0, 1fr); }
+.hero-heading h1, .hero-heading p, .mascot-note, .details-body { overflow-wrap: anywhere; }

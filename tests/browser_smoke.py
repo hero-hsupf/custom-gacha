@@ -669,7 +669,7 @@ def verify_pool_management(page, nav, width, height, mobile, screenshots):
 
 def verify_v1_upgrade(browser, url):
     page = browser.new_page()
-    page.goto(url, wait_until="networkidle")
+    page.goto(url + "#profile", wait_until="networkidle")
     version = page.evaluate("""async () => {
         const blob = await (await fetch('./assets/backgrounds/summon-mobile.png')).blob();
         return new Promise((resolve, reject) => {
@@ -708,7 +708,7 @@ def verify_v1_upgrade(browser, url):
     fixture = Path(__file__).resolve().parents[1] / "assets/backgrounds/summon-mobile.png"
     assert image_sha256(image) == sha256(fixture.read_bytes()).hexdigest()
     page.close()
-    print("IndexedDB v1 → v2 保留工坊卡片 ID 與本機圖片")
+    print("IndexedDB v1 → v3 保留工坊卡片 ID 與本機圖片")
 
 
 def verify_pool_probability_settings(browser, url, width, height, mobile, scale, screenshots):
@@ -718,7 +718,7 @@ def verify_pool_probability_settings(browser, url, width, height, mobile, scale,
     )
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(url, wait_until="networkidle")
+    page.goto(url + "#profile", wait_until="networkidle")
     page.evaluate("""async () => {
         const art = await (await fetch('./assets/backgrounds/summon-mobile.png')).blob();
         await new Promise((resolve, reject) => {
