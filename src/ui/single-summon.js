@@ -1,7 +1,5 @@
 import { prepareSingleSummon } from '../engine/single-summon.js';
 import { listOwnedCards, listSummons, saveSingleSummon } from '../storage/summon-records.js';
-import { listWorkshopCards } from '../storage/workshop-cards.js';
-import { listWorkshopPools } from '../storage/workshop-pools.js';
 import { asset, icon } from './components.js';
 
 function byNewest(first, second) {
@@ -29,20 +27,9 @@ function cardView(card, detail, urls) {
   return entry;
 }
 
-export function singleSummonView() {
+export function summonResultView() {
   return `
-    <header class="page-heading"><h1 tabindex="-1">自訂卡池召喚</h1><a class="text-link" href="#pools">管理卡池</a></header>
-    <div class="single-summon">
-      <section class="panel summon-controls" aria-labelledby="summon-control-title">
-        <header class="panel-heading"><h2 id="summon-control-title">${icon('spark')} 單次召喚</h2></header>
-        <div class="summon-content">
-          <label for="summon-pool">已儲存的自訂卡池</label>
-          <select id="summon-pool" disabled><option value="">請選擇卡池</option></select>
-          <p id="summon-status" role="status">讀取自訂卡池中…</p>
-          <button id="start-summon" class="button button-primary" aria-describedby="summon-status" disabled>單次召喚</button>
-        </div>
-      </section>
-      <section class="panel" aria-labelledby="summon-result-title">
+      <section class="panel home-summon-result" aria-labelledby="summon-result-title">
         <header class="panel-heading"><h2 id="summon-result-title" tabindex="-1">${icon('cards')} 召喚結果</h2></header>
         <div class="summon-content">
           <div id="summon-result" aria-live="polite"></div>
@@ -52,31 +39,25 @@ export function singleSummonView() {
             <a class="text-link" href="#collection">收藏圖鑑</a>
           </div>
         </div>
-      </section>
-    </div>`;
+      </section>`;
 }
 
-export function bindSingleSummon(container) {
-  const select = container.querySelector('#summon-pool');
-  const status = container.querySelector('#summon-status');
+export function bindSingleSummon(container, pool, cards) {
+  const status = container.querySelector('#draw-note');
   const button = container.querySelector('#start-summon');
   const next = container.querySelector('#next-summon');
   const result = container.querySelector('#summon-result');
   const urls = [];
-  let pools = [];
-  let cards = [];
   let busy = false;
   let completed = false;
   let disposed = false;
 
   function updateControls() {
-    const pool = pools.find(item => item.id === Number(select.value));
     const { reason } = prepareSingleSummon(pool, cards);
-    select.disabled = busy || pools.length === 0;
     button.disabled = busy || completed || Boolean(reason);
     next.hidden = !completed;
     status.textContent = busy ? '正在保存召喚結果…' : completed ? '這次召喚已儲存。'
-      : pools.length ? (reason ?? '可執行一次召喚。') : '目前沒有已儲存的自訂卡池。';
+      : (reason ?? '可執行一次召喚。');
   }
 
   function showResult(record) {
@@ -89,10 +70,6 @@ export function bindSingleSummon(container) {
     result.append(cardView(record.card, `${record.card.rarity} · ${record.poolName} · 持有 ${record.count} 張`, urls));
   }
 
-  select.addEventListener('change', () => {
-    completed = false;
-    updateControls();
-  });
   next.addEventListener('click', () => {
     completed = false;
     updateControls();
@@ -103,7 +80,7 @@ export function bindSingleSummon(container) {
     busy = true;
     updateControls();
     try {
-      const record = await saveSingleSummon(Number(select.value), crypto.randomUUID());
+      const record = await saveSingleSummon(pool.id, crypto.randomUUID());
       if (disposed) return;
       completed = true;
       showResult(record);
@@ -111,7 +88,6 @@ export function bindSingleSummon(container) {
     } catch {
       if (!disposed) {
         button.disabled = true;
-        select.disabled = false;
         status.textContent = '召喚未能完成。請重新整理，確認卡池設定與儲存空間後再試。';
       }
       return;
@@ -121,18 +97,13 @@ export function bindSingleSummon(container) {
     if (!disposed) updateControls();
   });
 
-  Promise.all([listWorkshopPools(), listWorkshopCards(), listSummons()]).then(([savedPools, savedCards, records]) => {
-    if (disposed) return;
-    pools = savedPools;
-    cards = savedCards;
-    for (const pool of pools) select.add(new Option(pool.name, pool.id));
-    const latest = records.sort(byNewest)[0];
-    select.value = String(latest?.poolId ?? pools[0]?.id ?? '');
-    if (select.selectedIndex === -1) select.selectedIndex = 0;
-    showResult(latest);
-    updateControls();
+  showResult();
+  updateControls();
+  listSummons().then(records => {
+    if (disposed || busy || completed) return;
+    showResult(records.filter(record => record.poolId === pool.id).sort(byNewest)[0]);
   }).catch(() => {
-    if (!disposed) status.textContent = '無法讀取本機召喚資料。請重新整理再試。';
+    if (!disposed && !busy && !completed) result.textContent = '無法讀取上次召喚結果。';
   });
 
   return () => {

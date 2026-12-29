@@ -19,23 +19,26 @@ def verify_summons(page, url, width, height, screenshots):
         await saveWorkshopPool({ name: '星夜工坊 · 等機率', cardIds: [card.id] });
         await saveWorkshopPool({ name: '星夜工坊 · 稀有度', cardIds: [card.id, other.id],
             probability: { mode: 'rarity', rates: { UR: 10000 } } });
-        await saveWorkshopPool({ name: '星夜工坊 · 個別權重', cardIds: [card.id, other.id],
+        await saveWorkshopPool({ name: '星夜工坊 · 個別權重', description: '沿著星光，召喚收藏中的魔法卡片。', cardIds: [card.id, other.id],
             probability: { mode: 'weight', weights: { [card.id]: 2, [other.id]: 0 } } });
         await saveWorkshopPool({ name: '空池', cardIds: [] });
         await saveWorkshopPool({ name: '無效池', cardIds: [card.id],
             probability: { mode: 'weight', weights: { [card.id]: 0 } } });
     }""")
-    page.get_by_role("link", name="自訂卡池召喚").click()
-    selector = page.get_by_label("已儲存的自訂卡池")
+    page.reload()
+    selector = page.get_by_role("combobox", name="選擇卡池")
+    expect(selector.locator("option")).to_have_count(8)
+    page.get_by_role("button", name="上一個卡池").click()
+    expect(page.get_by_role("heading", name="無效池", level=1)).to_be_visible()
     result = page.locator("#summon-result")
     button = page.get_by_role("button", name="單次召喚")
     for label, reason in [("空池", "沒有卡片"), ("無效池", "總權重為 0")]:
-        selector.select_option(label=label)
+        selector.select_option(label=f"{label} · 自訂")
         expect(button).to_be_disabled()
-        expect(page.locator("#summon-status")).to_contain_text(reason)
+        expect(page.locator("#draw-note")).to_contain_text(reason)
 
     for count, mode in enumerate(("等機率", "稀有度", "個別權重"), start=1):
-        selector.select_option(label=f"星夜工坊 · {mode}")
+        selector.select_option(label=f"星夜工坊 · {mode} · 自訂")
         expect(button).to_be_enabled()
         button.evaluate("element => { element.click(); element.click(); }")
         expect(result).to_contain_text(f"持有 {count} 張")
@@ -43,10 +46,15 @@ def verify_summons(page, url, width, height, screenshots):
         expect(button).to_be_disabled()
         page.reload()
         expect(result).to_contain_text(f"持有 {count} 張")
-        expect(selector).to_have_value(str(count))
+        expect(selector).to_have_value(str(count + 2))
 
+    expect(page.get_by_role("heading", name="星夜工坊 · 個別權重", level=1)).to_be_visible()
+    expect(page.locator(".hero-heading p")).to_have_text("沿著星光，召喚收藏中的魔法卡片。")
+    expect(page.locator(".hero")).to_have_attribute("data-theme", "starry")
     assert page.evaluate("document.documentElement.scrollWidth") == width
     if screenshots:
+        if width < 768:
+            page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         page.screenshot(path=screenshots / f"single-summon-{width}x{height}.png", full_page=width < 768, scale="device")
 
     page.get_by_role("link", name="抽卡歷史", exact=True).last.click()
