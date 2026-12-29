@@ -41,6 +41,8 @@ def verify_summons(page, url, width, height, screenshots):
         selector.select_option(label=f"星夜工坊 · {mode} · 自訂")
         expect(button).to_be_enabled()
         button.evaluate("element => { element.click(); element.click(); }")
+        page.get_by_role("button", name="跳過動畫").click()
+        page.get_by_role("button", name="查看召喚結果").click()
         expect(result).to_contain_text(f"持有 {count} 張")
         expect(result).to_contain_text("星夜水獺")
         expect(button).to_be_disabled()

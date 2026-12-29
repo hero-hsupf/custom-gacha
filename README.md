@@ -9,7 +9,7 @@
 
 需要 Node.js 22 以上、npm 與 Python 3。從儲存庫根目錄執行 `npm run dev`，在同一台電腦開啟 `http://127.0.0.1:3000/`。網站程式無需安裝套件或建置。
 
-首頁可切換三個示範卡池，並從「機率詳情」查閱各卡池的示例機率。在召喚首頁使用切換箭頭或「選擇卡池」選取已儲存的自訂卡池，即可直接在橫幅單抽。結果保存後可在抽卡歷史與「我的收藏」查到。十連與完整演出留到後續版本。
+首頁可切換三個示範卡池，並從「機率詳情」查閱各卡池的示例機率。在召喚首頁使用切換箭頭或「選擇卡池」選取已儲存的自訂卡池，即可直接在橫幅單抽。結果保存後會播放星光開場，等待「點擊翻牌」，也可選「跳過動畫」直接揭曉。重整可讀回最後結果。十連與音效留到後續版本。
 
 伺服器啟動後，可開啟 `http://127.0.0.1:3000/#collection` 查看收藏圖鑑。可從七張示範卡中搜尋卡名、篩選稀有度與收藏狀態、切換稀有度排序或查看詳情。「我的收藏」顯示本機抽到的卡片與持有數量。
 
@@ -26,6 +26,8 @@
 執行 `npm test` 檢查導覽、路由、機率、素材與圖鑑示範資料，執行 `python3 tests/preview_server_test.py` 檢查終端日誌管線關閉時的 HTTP 回應。另可在伺服器執行中，以已安裝 Playwright 的 Python 環境執行 `python3 tests/browser_smoke.py --chromium /usr/bin/chromium`，並依環境調整 Chromium 路徑。加上 `--screenshots <資料夾>` 可輸出首頁、收藏圖鑑、工坊與卡池管理的桌面及手機 PNG。
 
 單抽瀏覽器驗收可執行 `python3 tests/single_summon_browser.py --chromium /usr/bin/chromium`。加上 `--screenshots <資料夾>` 可輸出桌面與手機的召喚結果。
+
+單抽演出驗收可執行 `python3 tests/single_reveal_browser.py --chromium /usr/bin/chromium`。加上 `--videos <資料夾>` 可用 Playwright 的 FFmpeg 錄下桌面與手機流程。
 
 ## 文件
 
